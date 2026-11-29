@@ -883,7 +883,10 @@ async def g_csat(b):
         await pg.clock.install(time=datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(days=4))
         confere(not await visita(pg, "3"), "csat · não volta 4 dias depois")
         await pg.close(); pg = await ctx.new_page(); pg.on("pageerror", lambda e: erros.append(str(e)[:200]))
-        await pg.clock.install(time=datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(days=8))
+        # 29/11: a medição de uso (e a pesquisa) termina em USO_FIM (7/12, 02:59 UTC); o teste fica antes desse dia
+        fim = datetime.datetime(2026, 12, 7, 2, 0, tzinfo=datetime.timezone.utc); oito = datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(days=8)
+        await pg.clock.install(time=min(oito, fim) if oito > fim else oito)
+        if oito > fim: avisa("csat", "o oitavo dia cai depois do fim da medição de uso (7/12): testado no último dia")
         confere(await visita(pg, "4"), "csat · volta depois de 7 dias")
         confere(not erros, "csat · sem erro de código", "; ".join(erros[:3]))
     except Exception as e:
