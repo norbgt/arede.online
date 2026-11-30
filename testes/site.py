@@ -1,3 +1,4 @@
+import os
 """Testes do site, por grupos (20/11/2026).
 
 Abre o site num navegador de verdade e confere o que um visitante (e o modo de teste, que simula uma conta) usa.
@@ -1215,7 +1216,14 @@ async def g_real(b):
         confere(not outros, "real · nenhum e-mail na tela", ", ".join(sorted(m[0] + "…@" + m.split("@")[1] for m in outros)))
         confere(not erros, "real · sem erro de JavaScript", "; ".join(erros[:3]))
         # 8. limpeza: o que o teste criou vai para a lixeira (15 dias) e some na hora para todo mundo
-        r = await pg.evaluate("SB.rpc('teste_limpa').then(r => r.data || r.error)")
+        try:
+            import urllib.request, glob
+            chave = next((m for f in glob.glob(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "**", "*.js"), recursive=True)
+                          for m in re.findall(r"sb_publishable_[A-Za-z0-9_-]{10,}", open(f, errors="ignore").read())), "")
+            req = urllib.request.Request("https://zbmzabgdejylpmabujad.supabase.co/rest/v1/rpc/teste_limpa", data=b"{}", method="POST",
+                headers={"apikey": chave, "Authorization": "Bearer " + sess["access_token"], "Content-Type": "application/json"})
+            r = json.loads(urllib.request.urlopen(req, timeout=30).read())
+        except Exception as e: r = {"erro": type(e).__name__}
         confere(bool(r and r.get("ok")), "real · limpeza do que o teste criou", json.dumps(r)[:200])
         await ctx.close()
 
