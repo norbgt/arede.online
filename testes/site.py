@@ -1065,6 +1065,7 @@ async def g_real(b):
         toast = lambda: pg.evaluate("(document.querySelector('#toast')||{}).textContent || ''")
         ferr = lambda: pg.evaluate("[...document.querySelectorAll('#layer .ferr, #layer .err')].map(x=>x.textContent).join(' ').trim()")
         foto = lambda n: pg.screenshot(path=f"{OUT}/real-{n}.png")
+        tela = lambda: pg.evaluate("(()=>{ const sh=document.querySelector('#layer .sheet'); return 'folha: ' + (sh ? (sh.getAttribute('aria-label')||'?') + ' | ' + (sh.innerText||'').replace(/\\s+/g,' ').slice(0,260) : 'nenhuma') + ' | toast: ' + ((document.querySelector('#toast')||{}).textContent||'') + ' | ' + location.hash; })()")
         async def passo(nome, fn):
             try: await fn()
             except Exception as e: confere(False, f"real · {nome}", type(e).__name__ + ": " + str(e)[:200])
@@ -1081,6 +1082,7 @@ async def g_real(b):
             await clica(pg, '[data-act="create"]', 800)
             confere(await folha(pg), "real · Criar abre")
             await clica(pg, '#layer [data-act="ctypereal"][data-k="texto"]', 900)
+            print("diag publicar:", await tela(), flush=True)
             if await pg.locator('#layer input[name="rorig"][value="autoral"]').count(): await pg.locator('#layer input[name="rorig"][value="autoral"]').check()
             await pg.fill("#rtit", marca + " · publicação"); await pg.fill("#rtxt", "Publicação de teste do fluxo completo. Pode ignorar.")
             if await pg.locator("#rtema").count():
@@ -1088,7 +1090,7 @@ async def g_real(b):
                 if v: await pg.select_option("#rtema", v)
             await foto("02-publicar-form")
             await clica(pg, '#layer [data-act="publicarreal"]', 3500)
-            e = await ferr(); confere(not e and not await folha(pg), "real · publicação enviada", e or "a folha não fechou")
+            e = await ferr(); confere(not e and not await folha(pg), "real · publicação enviada", e or await tela())
             await pg.goto(BASE + "/#perfil"); await pg.wait_for_timeout(3500); await fecha_folha(pg)
             confere(marca in await pg.evaluate("document.body.innerText"), "real · publicação aparece no perfil")
             await foto("03-perfil-com-publicacao")
@@ -1097,6 +1099,7 @@ async def g_real(b):
         async def pagina():
             await clica(pg, '[data-act="create"]', 800); await clica(pg, '#layer [data-act="paginova"]', 900)
             await clica(pg, '#layer [data-act="pgmodelo"][data-m="artesanato"]', 900)
+            print("diag página:", await tela(), flush=True)
             await pg.fill("#pgnome", marca + " · Ateliê"); await pg.fill("#pgdesc", "Página de teste do fluxo completo.")
             await pg.fill("#pgcid", "Brazópolis, MG")
             v = await pg.evaluate("[...document.querySelectorAll('#pgtema option')].map(o=>o.value||o.textContent).find((x,i)=>i>0) || ''")
@@ -1107,7 +1110,7 @@ async def g_real(b):
             await foto("04-pagina-form")
             await clica(pg, '#layer [data-act="paginacria"]', 4500)
             e = await ferr(); hs = await pg.evaluate("location.hash")
-            confere(hs.startswith("#pg-"), "real · página criada", e or hs)
+            confere(hs.startswith("#pg-"), "real · página criada", e or await tela())
             if not hs.startswith("#pg-"): return
             await fecha_folha(pg); await pg.wait_for_timeout(1500); await foto("05-pagina")
             n = await pg.locator('[data-act="paginaedita"]').count()
@@ -1140,11 +1143,12 @@ async def g_real(b):
         async def comunidade():
             await pg.goto(BASE + "/#perfil"); await pg.wait_for_timeout(2500); await fecha_folha(pg)
             await clica(pg, '[data-act="create"]', 800); await clica(pg, '#layer [data-act="cmnnova"]', 2000)
+            print("diag comunidade:", await tela(), flush=True)
             await pg.fill("#cmnnome", marca + " · Comunidade"); await pg.fill("#cmnsobre", "Comunidade de teste do fluxo completo.")
             if await pg.locator('#layer input[name="cmndecide"][value="votacoes"]').count(): await pg.locator('#layer input[name="cmndecide"][value="votacoes"]').check()
             if await pg.locator("#cmnaceite").count(): await pg.locator("#cmnaceite").check()
             await clica(pg, '#layer [data-act="cmncria"]', 4500)
-            hs = await pg.evaluate("location.hash"); confere(hs.startswith("#org-os-"), "real · comunidade com votações criada", (await ferr()) or hs)
+            hs = await pg.evaluate("location.hash"); confere(hs.startswith("#org-os-"), "real · comunidade com votações criada", (await ferr()) or await tela())
             if not hs.startswith("#org-os-"): return
             await fecha_folha(pg); await foto("08-comunidade")
             n = await pg.locator('[data-act="orsedita"]').count(); confere(n > 0, "real · comunidade: botão Editar")
