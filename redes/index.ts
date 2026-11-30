@@ -298,8 +298,10 @@ function le(a: Alvo, xml: string) {
     } else {
       tx = limpa(a.rede === "substack" ? (texto(it.description) || corpo) : corpo).replace(/\s*Continue reading on [^.]*»?\s*$/i, "");
     }
-    if (a.rede === "tumblr" && !titulo) titulo = trecho(tx).slice(0, 90) || "Publicação no Tumblr";   // post de foto ou citação não tem título
-    return { titulo: titulo || "Sem título", ano, url, texto: trecho(tx), imagem: img && img.startsWith("https://") ? img : null, data: data ? new Date(data).toISOString() : null, tipo, nota, repost };
+    // 30/11 (Amanda): no Tumblr, post de foto vem com o título "Photo" e reblog vem com "usuario:"; isso não é título
+    if (a.rede === "tumblr") { titulo = (titulo || "").replace(/^[\w-]{2,32}:\s*/, "").trim(); if (/^(photo|video|audio|quote|link|chat|text|post|answer)s?$/i.test(titulo) || /:$/.test(titulo)) titulo = "";
+      if (!titulo) titulo = trecho(tx).slice(0, 90); if (!titulo && !img) titulo = "Publicação no Tumblr"; }
+    return { titulo: titulo || (a.rede === "tumblr" ? "" : "Sem título"), ano, url, texto: trecho(tx), imagem: img && img.startsWith("https://") ? img : null, data: data ? new Date(data).toISOString() : null, tipo, nota, repost };
   }).filter((i: any) => /^https?:\/\//.test(i.url));
   const nome = limpa(texto(ch.title)).replace(/^Letterboxd\s*-\s*/i, "").replace(/\s+on Medium$/i, "").replace(/^Stories by\s+/i, "");
   const foto = texto(ch.image?.url) || null;
