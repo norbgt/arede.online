@@ -1,4 +1,4 @@
-// arede.online · TEMAS (20 nov 2026): 15 temas principais e 4 temas leves, cada um com subtemas, para agrupar as notícias, filtrar o feed e calibrar o algoritmo.
+// arede.online · TEMAS (20 nov 2026): 16 temas principais e 4 temas leves, cada um com subtemas, para agrupar as notícias, filtrar o feed e calibrar o algoritmo.
 // Classificação por pontos: cada termo do título vale 2, da chamada vale 1; vence o tema com mais pontos (empate: a ordem abaixo).
 // Tema secundário: o segundo colocado, quando tem pelo menos metade dos pontos do principal (só entre temas principais).
 // Subtema: o mesmo cálculo, só entre os subtemas do tema; sem nenhum termo, a notícia fica só com o tema.
@@ -6,7 +6,7 @@
 // Sem nenhum termo, a notícia fica em "Outros" (não vira filtro). O texto é comparado sem acentos e em minúsculas, em pt, en e es.
 // A lista que vale é a do Painel (Regras › Temas, tabela privado.taxonomia); este arquivo é a cópia de partida e a reserva se o banco não responder.
 export const TEMAS_LISTA = ["Política e governo", "Economia e trabalho", "Segurança pública", "Justiça", "Direitos e igualdade", "Saúde", "Educação",
-  "Meio ambiente e clima", "Mobilidade", "Moradia", "Saneamento", "Alimentação e campo", "Ciência e tecnologia", "Cultura", "Mundo"];
+  "Meio ambiente e clima", "Animais", "Mobilidade", "Moradia", "Saneamento", "Alimentação e campo", "Ciência e tecnologia", "Cultura", "Mundo"];
 export const TEMAS_LEVES = ["Esporte", "Entretenimento", "Sorte e signos", "Casa e consumo"];
 export const TEMA_OUTROS = "Outros";
 
@@ -64,6 +64,12 @@ export const TEMAS_TERMOS: [string, RegExp][] = [
     "energia solar", "energia eolica", "renovave\\w*", "transicao energetica", "petroleo na foz", "oceano\\w*", "recicla\\w*", "plastico\\w*",
     "climate", "environment\\w*", "el nino", "la nina", "emissions?", "deforestation", "wildfires?", "floods?", "flooding", "storms?", "hurricanes?", "drought", "heatwave", "renewable\\w*", "species", "pollution", "earthquake\\w*",
     "clima", "ambiental", "medio ambiente", "deforestacion", "incendios?", "inundaciones", "tormenta", "huracan", "sequia", "emisiones", "contaminacion", "temblor", "sismo")],
+  /* 30/11 (Amanda): tema Animais */
+  ["Animais", T(
+    "animais", "animal", "bicho\\w*", "pets?", "cachorr\\w*", "caes", "cadela\\w*", "gat[oa]s?", "gatinh\\w*", "filhote\\w*", "veterinari\\w*", "castrac\\w*", "adoc\\w* de animais", "adote um \\w+",
+    "abrigo\\w* de animais", "maus-tratos", "maus tratos", "crueldade animal", "protecao animal", "causa animal", "bem-estar animal", "direitos dos animais", "zoonose\\w*", "raiva animal",
+    "animais silvestres", "fauna", "onca\\w*", "baleia\\w*", "golfinho\\w*", "tartaruga\\w*", "lobo-marinho", "primata\\w*", "macaco\\w*", "aves silvestres", "trafico de animais", "resgate de animais", "zoologico\\w*",
+    "dogs?", "cats?", "puppy", "puppies", "kittens?", "animal welfare", "wildlife", "veterinar\\w*", "zoo", "perros?", "mascotas?", "animales", "maltrato animal")],
   ["Mobilidade", T(
     "mobilidade", "transporte\\w*", "onibus", "metro", "trem", "trens", "brt", "vlt", "ciclovia\\w*", "ciclofaixa\\w*", "bicicleta\\w*", "pedestre\\w*", "calcada\\w*", "transito", "congestionamento\\w*",
     "rodovia\\w*", "estrada\\w*", "br-\\d+", "tarifa zero", "passagem de onibus", "aplicativo\\w* de transporte", "uber", "motoboy\\w*", "aeroporto\\w*", "voo\\w*", "aviao", "portos?(?! alegre| velho| seguro| rico)", "porto\\w* (de|do|maritimo)", "obras? viar\\w*",
@@ -186,6 +192,11 @@ export const SUBTEMAS_TERMOS: Record<string, [string, RegExp][]> = {
     ["Energia", T("energia solar", "energia eolica", "renovave\\w*", "transicao energetica", "petroleo\\w*", "carvao", "hidreletrica\\w*", "energia", "renewable\\w*", "solar", "wind power", "energy")],
     ["Lixo e reciclagem", T("recicla\\w*", "plastico\\w*", "lixo", "residuos", "coleta seletiva", "aterro\\w*", "lixao\\w*", "catador\\w*", "waste", "recycl\\w*", "plastic\\w*", "basura")],
   ],
+  "Animais": [
+    ["Pets", T("pets?", "cachorr\\w*", "caes", "cadela\\w*", "gat[oa]s?", "gatinh\\w*", "filhote\\w*", "veterinari\\w*", "castrac\\w*", "adoc\\w* de animais", "adote um \\w+", "racao", "dogs?", "cats?", "puppy", "puppies", "kittens?", "veterinar\\w*", "perros?", "mascotas?")],
+    ["Silvestres", T("animais silvestres", "fauna", "onca\\w*", "baleia\\w*", "golfinho\\w*", "tartaruga\\w*", "lobo-marinho", "primata\\w*", "macaco\\w*", "aves silvestres", "aves", "trafico de animais", "zoologico\\w*", "especie\\w* ameacad\\w*", "wildlife", "zoo")],
+    ["Proteção animal", T("maus-tratos", "maus tratos", "crueldade animal", "protecao animal", "causa animal", "bem-estar animal", "direitos dos animais", "abrigo\\w* de animais", "resgate de animais", "zoonose\\w*", "animal welfare", "maltrato animal")],
+  ],
   "Mobilidade": [
     ["Transporte público", T("transporte public\\w*", "onibus", "metro", "trem", "trens", "brt", "vlt", "tarifa zero", "passagem de onibus", "transit", "subway", "buses", "bus", "trains?", "autobus\\w*", "subte", "trenes", "tren")],
     ["Trânsito e acidentes", T("motorista\\w*", "lei seca", "transito", "congestionamento\\w*", "acidente\\w*", "colisao", "carreta\\w*", "caminhao", "caminhoes", "tomba\\w*", "ultrapassage\\w*", "pico y placa", "capotou", "capotamento", "atropela\\w*", "engavetamento", "rodovia\\w*", "estrada\\w*", "br-\\d+", "traffic", "crash\\w*", "accidente\\w*", "vialidad")],
@@ -270,7 +281,7 @@ export const VIZINHOS_PARES: [string, string][] = [
   ["Direitos e igualdade", "Educação"], ["Direitos e igualdade", "Saúde"], ["Direitos e igualdade", "Moradia"], ["Direitos e igualdade", "Cultura"],
   ["Saúde", "Saneamento"], ["Saúde", "Alimentação e campo"], ["Educação", "Cultura"], ["Educação", "Ciência e tecnologia"],
   ["Meio ambiente e clima", "Saneamento"], ["Meio ambiente e clima", "Alimentação e campo"], ["Meio ambiente e clima", "Ciência e tecnologia"], ["Meio ambiente e clima", "Moradia"], ["Meio ambiente e clima", "Mobilidade"],
-  ["Mobilidade", "Moradia"], ["Moradia", "Saneamento"],
+  ["Mobilidade", "Moradia"], ["Moradia", "Saneamento"], ["Animais", "Meio ambiente e clima"], ["Animais", "Saúde"],
   ["Esporte", "Entretenimento"], ["Entretenimento", "Sorte e signos"], ["Entretenimento", "Casa e consumo"],
 ];
 export const VIZINHOS: Record<string, string[]> = {};
