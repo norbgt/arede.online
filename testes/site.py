@@ -1075,6 +1075,15 @@ async def g_real(b):
                 print("diag botão travado:", sel, "faltando:", falta, flush=True)
             await clica(pg, sel, espera)
         onde = lambda: pg.evaluate("location.pathname + location.hash")
+        async def pelo_mais(act):   # as ações do dono ficam no ⋯ do topo (padrão de 23/11): abre o ⋯ certo e toca na ação
+            if await pg.locator(f'#layer [data-act="{act}"]').count(): return True
+            n = await pg.locator('[data-act="topomais"]').count()
+            for i in range(min(n, 6)):
+                await pg.locator('[data-act="topomais"]').nth(i).evaluate("e => e.click()"); await pg.wait_for_timeout(600)
+                if await pg.locator(f'#layer [data-act="{act}"]').count():
+                    await clica(pg, f'#layer [data-act="{act}"]', 1200); return True
+                await fecha_folha(pg)
+            return False
         async def passo(nome, fn):
             try: await fn()
             except Exception as e: confere(False, f"real · {nome}", type(e).__name__ + ": " + str(e)[:200])
@@ -1098,7 +1107,11 @@ async def g_real(b):
                 v = await pg.evaluate("[...document.querySelectorAll('#rtema option')].map(o=>o.value).find(x=>x) || ''")
                 if v: await pg.select_option("#rtema", v)
             await foto("02-publicar-form")
-            await aperta('#layer [data-act="publicarreal"]', 6000)
+            await aperta('#layer [data-act="publicarreal"]', 1500)
+            if await pg.locator('#layer [data-act="regrasok"]').count():   # primeira publicação: regras de conduta
+                confere(True, "real · regras de conduta aparecem na primeira publicação")
+                await clica(pg, '#layer [data-act="regrasok"]', 6000)
+            else: await pg.wait_for_timeout(4500)
             e = await ferr(); confere(not e and not await folha(pg), "real · publicação enviada", e or await tela())
             await pg.goto(BASE + "/#perfil"); await pg.wait_for_timeout(3500); await fecha_folha(pg)
             confere(marca in await pg.evaluate("document.body.innerText"), "real · publicação aparece no perfil")
@@ -1122,10 +1135,9 @@ async def g_real(b):
             confere("pg-" in hs, "real · página criada", e or await tela())
             if "pg-" not in hs: return
             await fecha_folha(pg); await pg.wait_for_timeout(1500); await foto("05-pagina")
-            n = await pg.locator('[data-act="paginaedita"]').count()
-            confere(n > 0, "real · página: botão Editar página")
+            n = await pelo_mais("paginaedita")
+            confere(n, "real · página: ⋯ › Editar página")
             if not n: return
-            await clica(pg, '[data-act="paginaedita"]', 1200)
             nl = await pg.locator("#layer [data-loja]").count()
             confere(nl == 4, "real · Editar página: 4 campos de loja (Shopee, Mercado Livre, Elo7, Amazon)", str(nl))
             if nl:
@@ -1141,7 +1153,7 @@ async def g_real(b):
                 confere("Loja no Shopee" in txt and "Loja no Elo7" in txt, "real · Sobre mostra as lojas depois de recarregar")
                 await foto("07-pagina-sobre-lojas")
                 # link inválido é recusado
-                await clica(pg, '[data-act="paginaedita"]', 1200)
+                await pelo_mais("paginaedita")
                 if await pg.locator("#pgloja-amazon").count():
                     await pg.fill("#pgloja-amazon", "https://site-falso.com/amazon.com.br/loja")
                     await clica(pg, '#layer [data-act="paginasalva"]', 2500)
@@ -1160,9 +1172,8 @@ async def g_real(b):
             hs = await onde(); confere("org-os-" in hs, "real · comunidade com votações criada", (await ferr()) or await tela())
             if "org-os-" not in hs: return
             await fecha_folha(pg); await foto("08-comunidade")
-            n = await pg.locator('[data-act="orsedita"]').count(); confere(n > 0, "real · comunidade: botão Editar")
+            n = await pelo_mais("orsedita"); confere(n, "real · comunidade: ⋯ › Editar comunidade")
             if not n: return
-            await clica(pg, '[data-act="orsedita"]', 1200)
             confere(await pg.locator("#orsvdias").count() == 1, "real · Editar comunidade: Quem vota nas votações")
             if await pg.locator("#orsvdias").count():
                 await pg.select_option("#orsvdias", "30"); await foto("09-editar-comunidade")
@@ -1203,6 +1214,9 @@ async def g_real(b):
         outros = {m for m in outros if not re.search(r"\.(png|jpe?g|webp|svg|js|css)$", m)}
         confere(not outros, "real · nenhum e-mail na tela", ", ".join(sorted(m[0] + "…@" + m.split("@")[1] for m in outros)))
         confere(not erros, "real · sem erro de JavaScript", "; ".join(erros[:3]))
+        # 8. limpeza: o que o teste criou vai para a lixeira (15 dias) e some na hora para todo mundo
+        r = await pg.evaluate("SB.rpc('teste_limpa').then(r => r.data || r.error)")
+        confere(bool(r and r.get("ok")), "real · limpeza do que o teste criou", json.dumps(r)[:200])
         await ctx.close()
 
 async def main():
