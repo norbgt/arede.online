@@ -65,9 +65,11 @@ Deno.serve(async (req: Request) => {
           cand[x.k] = (pl?.items || []).map((i: any) => i.contentDetails?.videoId).filter(Boolean);
         }
       }
-      const ids = [...new Set(Object.values(cand).flat())].slice(0, 50);
-      const vs = ids.length ? await api(`videos?part=snippet,liveStreamingDetails&id=${ids.join(",")}`) : null;
-      const por = Object.fromEntries((vs?.items || []).map((v: any) => [v.id, v]));
+      const ids = [...new Set(Object.values(cand).flat())], por: Record<string, any> = {};
+      for (let j = 0; j < ids.length && j < 200; j += 50) {   // até 50 vídeos por consulta (1 unidade da cota cada)
+        const vs = await api(`videos?part=snippet,liveStreamingDetails&id=${ids.slice(j, j + 50).join(",")}`);
+        for (const v of vs?.items || []) por[v.id] = v;
+      }
       for (let i = 0; i < res.length; i++) {
         const x: any = res[i], l = (cand[x.k] || []).map((id) => por[id]).filter(Boolean);
         if (!l.length) continue;
