@@ -222,6 +222,12 @@ async function leLichess(a: Alvo) {
       xadrez: { res: ven, adv: outro, advRating: x.players?.[minha === "white" ? "black" : "white"]?.rating || null, meuRating: x.players?.[minha]?.rating || null,
         ritmo, abertura: abre(x.opening?.name), fen: fen(x.lastFen ? x.lastFen + " w" : null), cor: minha === "white" ? "w" : "b" } };
   });
+  // 30/11 (Amanda): a bandeira do país de cada adversário (o que a pessoa escolheu mostrar no perfil público dela), numa leitura só
+  try { const nomes = [...new Set(itens.map((i: any) => i.xadrez.adv).filter((n: string) => n && n !== "anônimo"))].slice(0, 12);
+    if (nomes.length) { const r = await fetch("https://lichess.org/api/users", { method: "POST", body: nomes.join(","), headers: { "content-type": "text/plain" } });
+      const l = r.ok ? await r.json() : []; const pais: Record<string, string> = {};
+      for (const u of l || []) { const f = String(u?.profile?.flag || "").toUpperCase(); if (/^[A-Z]{2}$/.test(f)) pais[String(u.username || u.id).toLowerCase()] = f; }
+      for (const i of itens as any[]) { const f = pais[String(i.xadrez.adv).toLowerCase()]; if (f) i.xadrez.pais = f; } } } catch { /* sem bandeira */ }
   const perfs = p.d.perfs || {}, melhor = ["blitz", "rapid", "bullet", "classical"].map((k) => [k, perfs[k]?.rating]).filter((x) => x[1]).sort((x: any, y: any) => y[1] - x[1])[0];
   return { rede: a.rede, usuario: p.d.username || a.usuario, perfil: a.perfil, nome: p.d.username || a.usuario, foto: null, itens,
     resumo: melhor ? `${melhor[1]} na ${RITMO[melhor[0] as string] || melhor[0]}` : "" };
@@ -244,6 +250,11 @@ async function leChesscom(a: Alvo) {
       xadrez: { res: venc === "eu" ? "v" : empate ? "e" : venc ? "d" : "", adv: outro?.username || "alguém", advRating: outro?.rating || null, meuRating: eu?.rating || null,
         ritmo, abertura: abre(abertura), fen: fen(x.fen), cor: souBranco ? "w" : "b" } };
   });
+  // 30/11 (Amanda): a bandeira do país de cada adversário, pelo perfil público dele no Chess.com (regiões que não são país ficam sem bandeira)
+  try { const nomes = [...new Set(itens.map((i: any) => String(i.xadrez.adv || "").toLowerCase()).filter((n: string) => /^[\w-]{2,40}$/.test(n)))].slice(0, 12);
+    const pais: Record<string, string> = {};
+    await Promise.all(nomes.map(async (n) => { const r = await json(`https://api.chess.com/pub/player/${n}`); const c = String(r.d?.country || "").match(/\/country\/([A-Z]{2})$/); if (c && !c[1].startsWith("X")) pais[n] = c[1]; }));
+    for (const i of itens as any[]) { const f = pais[String(i.xadrez.adv || "").toLowerCase()]; if (f) i.xadrez.pais = f; } } catch { /* sem bandeira */ }
   const S = st.d || {}, melhor = [["chess_rapid", "rápida"], ["chess_blitz", "blitz"], ["chess_bullet", "bullet"], ["chess_daily", "por correspondência"]]
     .map(([k, n]) => [n, S[k]?.last?.rating]).filter((x) => x[1]).sort((x: any, y: any) => y[1] - x[1])[0];
   const liga = LIGA[String(p.d.league || "").toLowerCase()] || "";

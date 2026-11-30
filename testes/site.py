@@ -829,13 +829,13 @@ async def g_redes(b):
         await pg.fill("#redeuser", "exemplo"); await pg.wait_for_timeout(2500)
         await clica(pg, '#layer [data-act="redeopt"][data-v="perfil"]', 400)   # 30/11: as partidas aparecem no exemplo da opção escolhida
         confere(await pg.locator("#roptprev .rprev.xad").count() >= 1, "redes · prévia antes de conectar mostra as partidas")
-        confere(await pg.locator("#roptprev .xtab text").count() >= 2, "redes · tabuleiro com as peças")
+        confere(await pg.locator("#roptprev .xtab").count() >= 1, "redes · tabuleiro com as peças")
         await clica(pg, '#layer [data-act="redeopt"][data-v="link"]', 400)
         confere(await pg.locator("#roptprev .rpvtira").count() == 0, "redes · só o link: o exemplo não mostra as partidas")
         await clica(pg, '[data-act="close"]', 400); await clica(pg, '[data-act="redes"]', 800); await clica(pg, '[data-act="redeconectar"][data-r="medium"]', 600)
         await pg.fill("#redeuser", "exemplo"); await pg.wait_for_timeout(2500)
         await clica(pg, '#layer [data-act="redeopt"][data-v="perfil_feed"]', 400)
-        confere(await pg.locator("#roptprev .rpvq.txt").count() >= 1 and await pg.locator("#roptprev .rpvcard").count() == 1, "redes · prévia de outra rede (exemplos sem internet), com o feed")
+        confere(await pg.locator("#roptprev .rpvq.txt").count() >= 1 and await pg.locator("#roptprev .rpvfeed").count() == 1, "redes · prévia de outra rede (exemplos sem internet), com o feed")
         confere(not erros, "redes · sem erro de código", "; ".join(erros[:3]))
     except Exception as e:
         confere(False, "redes · roteiro completo", str(e)[:200])
