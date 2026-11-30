@@ -49,8 +49,9 @@ GRUPOS_TODOS = ["voltar", "logado", "seguir", "redes", "resumo", "marco", "sempr
                 "emalta", "config", "primeiro", "boasvindas", "publicar", "rodape", "busca", "institucional", "instalavel", "csat", "acoes", "layout", "mapa", "atividades"]
 _g = next((a.split("=", 1)[1] if "=" in a else (sys.argv[sys.argv.index(a) + 1] if sys.argv.index(a) + 1 < len(sys.argv) else "")) for a in sys.argv if a.startswith("--grupos")) if any(a.startswith("--grupos") for a in sys.argv) else "sempre"
 GRUPOS = GRUPOS_TODOS if _g == "tudo" else ["sempre"] + [x for x in _g.split(",") if x and x != "sempre"]
+GRUPOS_EXTRA = ["real"]   # 30/11: escreve de verdade com a conta de teste; só roda quando pedido (não entra em "tudo")
 for x in GRUPOS:
-    if x not in GRUPOS_TODOS: sys.exit(f"grupo desconhecido: {x}")
+    if x not in GRUPOS_TODOS + GRUPOS_EXTRA: sys.exit(f"grupo desconhecido: {x}")
 # Só estes e-mails podem aparecer no código público. Qualquer outro faz o teste falhar (sem citar nenhum e-mail aqui).
 EMAILS_OK = {"contato@arede.online", "voce@teste.arede.online"}
 OUT = os.environ.get("TESTES_SAIDA", "testes-saida")
@@ -1038,6 +1039,159 @@ async def g_logado(b):
     finally:
         await ctx.close()
 
+async def sessao_teste():
+    import urllib.request
+    chave = os.environ.get("TESTE_CHAVE", "")
+    if not chave: return None
+    req = urllib.request.Request("https://zbmzabgdejylpmabujad.supabase.co/functions/v1/teste-sessao", data=b"{}", method="POST",
+                                 headers={"x-teste-chave": chave, "content-type": "application/json"})
+    return json.loads(urllib.request.urlopen(req, timeout=30).read())
+
+async def g_real(b):
+    """30/11 (Amanda): teste completo com a conta de teste (@jackie.disguise), logada de verdade, antes do teste com pessoas reais.
+    Escreve de verdade: publicação, página de negócio (com lojas), comunidade com votações, reposte, curtida, ajustes e notificações.
+    O que foi criado leva "Teste real" no nome; o Claude limpa depois pelo banco. Fotos da tela só das telas da conta de teste, sem e-mail."""
+    try: sess = await sessao_teste()
+    except Exception as e: return confere(False, "real · abre a sessão da conta de teste", type(e).__name__)
+    if not sess: return avisa("real", "sem TESTE_CHAVE, pulei")
+    confere(bool(sess.get("access_token")), "real · abre a sessão da conta de teste")
+    import time as _t
+    marca = "Teste real " + _t.strftime("%d/%m %H:%M")
+    for w in (390,):
+        ctx = await b.new_context(viewport={"width": w, "height": 844}, locale="pt-BR")
+        await ctx.add_init_script("(() => { const K = 'sb-zbmzabgdejylpmabujad-auth-token'; try { if (!localStorage.getItem(K)) localStorage.setItem(K, " + json.dumps(json.dumps(sess)) + "); } catch (e) {} })()")
+        pg = await ctx.new_page(); erros = []
+        pg.on("pageerror", lambda e: erros.append(str(e)[:200]))
+        toast = lambda: pg.evaluate("(document.querySelector('#toast')||{}).textContent || ''")
+        ferr = lambda: pg.evaluate("[...document.querySelectorAll('#layer .ferr, #layer .err')].map(x=>x.textContent).join(' ').trim()")
+        foto = lambda n: pg.screenshot(path=f"{OUT}/real-{n}.png")
+        async def passo(nome, fn):
+            try: await fn()
+            except Exception as e: confere(False, f"real · {nome}", type(e).__name__ + ": " + str(e)[:200])
+        # 1. perfil
+        async def perfil():
+            await entra(pg); await pg.goto(BASE + "/#perfil"); await pg.wait_for_timeout(3500); await fecha_folha(pg)
+            confere(await pg.locator('[data-act="create"]').count() > 0, "real · perfil: botão Criar")
+            abas = await pg.evaluate("[...document.querySelectorAll('[data-act=ptab]')].map(x=>x.textContent.trim())")
+            confere(len(abas) >= 3, "real · perfil: abas", ", ".join(abas))
+            await foto("01-perfil")
+        await passo("perfil", perfil)
+        # 2. publicação
+        async def publicacao():
+            await clica(pg, '[data-act="create"]', 800)
+            confere(await folha(pg), "real · Criar abre")
+            await clica(pg, '#layer [data-act="ctypereal"][data-k="texto"]', 900)
+            if await pg.locator('#layer input[name="rorig"][value="autoral"]').count(): await pg.locator('#layer input[name="rorig"][value="autoral"]').check()
+            await pg.fill("#rtit", marca + " · publicação"); await pg.fill("#rtxt", "Publicação de teste do fluxo completo. Pode ignorar.")
+            if await pg.locator("#rtema").count():
+                v = await pg.evaluate("[...document.querySelectorAll('#rtema option')].map(o=>o.value).find(x=>x) || ''")
+                if v: await pg.select_option("#rtema", v)
+            await foto("02-publicar-form")
+            await clica(pg, '#layer [data-act="publicarreal"]', 3500)
+            e = await ferr(); confere(not e and not await folha(pg), "real · publicação enviada", e or "a folha não fechou")
+            await pg.goto(BASE + "/#perfil"); await pg.wait_for_timeout(3500); await fecha_folha(pg)
+            confere(marca in await pg.evaluate("document.body.innerText"), "real · publicação aparece no perfil")
+            await foto("03-perfil-com-publicacao")
+        await passo("publicação", publicacao)
+        # 3. página de negócio
+        async def pagina():
+            await clica(pg, '[data-act="create"]', 800); await clica(pg, '#layer [data-act="paginova"]', 900)
+            await clica(pg, '#layer [data-act="pgmodelo"][data-m="artesanato"]', 900)
+            await pg.fill("#pgnome", marca + " · Ateliê"); await pg.fill("#pgdesc", "Página de teste do fluxo completo.")
+            await pg.fill("#pgcid", "Brazópolis, MG")
+            v = await pg.evaluate("[...document.querySelectorAll('#pgtema option')].map(o=>o.value||o.textContent).find((x,i)=>i>0) || ''")
+            if v: await pg.select_option("#pgtema", label=v)
+            await pg.fill("#pgsite", "https://arede.online")
+            for c in ("#pgnaoel", "#pgdecl"):
+                if await pg.locator(c).count(): await pg.locator(c).check()
+            await foto("04-pagina-form")
+            await clica(pg, '#layer [data-act="paginacria"]', 4500)
+            e = await ferr(); hs = await pg.evaluate("location.hash")
+            confere(hs.startswith("#pg-"), "real · página criada", e or hs)
+            if not hs.startswith("#pg-"): return
+            await fecha_folha(pg); await pg.wait_for_timeout(1500); await foto("05-pagina")
+            n = await pg.locator('[data-act="paginaedita"]').count()
+            confere(n > 0, "real · página: botão Editar página")
+            if not n: return
+            await clica(pg, '[data-act="paginaedita"]', 1200)
+            nl = await pg.locator("#layer [data-loja]").count()
+            confere(nl == 4, "real · Editar página: 4 campos de loja (Shopee, Mercado Livre, Elo7, Amazon)", str(nl))
+            if nl:
+                await pg.fill("#pgloja-shopee", "shopee.com.br/ateliedeteste"); await pg.fill("#pgloja-elo7", "https://www.elo7.com.br/ateliedeteste")
+                await pg.locator("#pgloja-shopee").scroll_into_view_if_needed(); await foto("06-editar-pagina-lojas")
+                await clica(pg, '#layer [data-act="paginasalva"]', 3500)
+                e = await ferr(); confere(not e and not await folha(pg), "real · Editar página salva com as lojas", e or "a folha não fechou")
+                await fecha_folha(pg)
+                await pg.reload(); await pg.wait_for_timeout(3500); await fecha_folha(pg)
+                sob = pg.locator('[role="tab"]', has_text="Sobre")
+                if await sob.count(): await sob.first.click(); await pg.wait_for_timeout(1200)
+                txt = await pg.evaluate("document.body.innerText")
+                confere("Loja no Shopee" in txt and "Loja no Elo7" in txt, "real · Sobre mostra as lojas depois de recarregar")
+                await foto("07-pagina-sobre-lojas")
+                # link inválido é recusado
+                await clica(pg, '[data-act="paginaedita"]', 1200)
+                if await pg.locator("#pgloja-amazon").count():
+                    await pg.fill("#pgloja-amazon", "https://site-falso.com/amazon.com.br/loja")
+                    await clica(pg, '#layer [data-act="paginasalva"]', 2500)
+                    confere("loja" in (await ferr()).lower(), "real · link de loja de outro site é recusado", await ferr())
+                    await fecha_folha(pg)
+        await passo("página de negócio", pagina)
+        # 4. comunidade com votações e quem vota
+        async def comunidade():
+            await pg.goto(BASE + "/#perfil"); await pg.wait_for_timeout(2500); await fecha_folha(pg)
+            await clica(pg, '[data-act="create"]', 800); await clica(pg, '#layer [data-act="cmnnova"]', 2000)
+            await pg.fill("#cmnnome", marca + " · Comunidade"); await pg.fill("#cmnsobre", "Comunidade de teste do fluxo completo.")
+            if await pg.locator('#layer input[name="cmndecide"][value="votacoes"]').count(): await pg.locator('#layer input[name="cmndecide"][value="votacoes"]').check()
+            if await pg.locator("#cmnaceite").count(): await pg.locator("#cmnaceite").check()
+            await clica(pg, '#layer [data-act="cmncria"]', 4500)
+            hs = await pg.evaluate("location.hash"); confere(hs.startswith("#org-os-"), "real · comunidade com votações criada", (await ferr()) or hs)
+            if not hs.startswith("#org-os-"): return
+            await fecha_folha(pg); await foto("08-comunidade")
+            n = await pg.locator('[data-act="orsedita"]').count(); confere(n > 0, "real · comunidade: botão Editar")
+            if not n: return
+            await clica(pg, '[data-act="orsedita"]', 1200)
+            confere(await pg.locator("#orsvdias").count() == 1, "real · Editar comunidade: Quem vota nas votações")
+            if await pg.locator("#orsvdias").count():
+                await pg.select_option("#orsvdias", "30"); await foto("09-editar-comunidade")
+                await clica(pg, '#layer [data-act="orseditaok"]', 3000)
+                confere("salva" in (await toast()).lower(), "real · comunidade salva com quem vota = 30 dias", (await ferr()) or await toast())
+            await fecha_folha(pg)
+            n = await pg.locator('[data-act="orspub"][data-t="votacao"], [data-act="orsnovo"]').count()
+            confere(n > 0, "real · comunidade: dá para publicar votação")
+        await passo("comunidade", comunidade)
+        # 5. início: reposte, curtida (convite), ajustes
+        async def inicio():
+            await entra(pg); await fecha_folha(pg); await pg.wait_for_timeout(1500)
+            await pg.locator('[data-act="repost"]').first.evaluate("e => e.click()"); await pg.wait_for_timeout(800)
+            confere(await pg.locator('#layer [data-act="repostconex"]').count() == 1, "real · Repostar para conexões aparece")
+            await clica(pg, '#layer [data-act="repostconex"]', 2500); confere("repostado" in (await toast()).lower(), "real · reposte feito", await toast())
+            await pg.locator('[data-act="repost"][aria-pressed="true"]').first.evaluate("e => e.click()"); await pg.wait_for_timeout(800)
+            await clica(pg, '#layer [data-act="repostdesfaz"]', 2500); confere("desfeito" in (await toast()).lower(), "real · reposte desfeito", await toast())
+            await pg.evaluate("localStorage.removeItem('arede-convMomento')")
+            await pg.locator('[data-act="like"][aria-pressed="false"]').first.evaluate("e => e.click()"); await pg.wait_for_timeout(1500)
+            confere(await pg.locator("#convmom").count() == 1, "real · convite aparece depois da primeira curtida")
+            await foto("10-convite-curtida")
+            await pg.locator('[data-act="like"][aria-pressed="true"]').first.evaluate("e => e.click()"); await pg.wait_for_timeout(500)
+            await clica(pg, '[data-act="adjust"]', 1000)
+            await clica(pg, '#layer [data-act="ajorigem"][data-v="original"]', 400); await clica(pg, '#layer [data-act="ajaplica"]', 1500)
+            confere(not await folha(pg), "real · Ajustar › Ver primeiro: Publicações aplica")
+            await clica(pg, '[data-act="adjust"]', 1000); await clica(pg, '#layer [data-act="ajorigem"][data-v="ambos"]', 400); await clica(pg, '#layer [data-act="ajaplica"]', 1500)
+        await passo("início", inicio)
+        # 6. notificações e outras redes
+        async def notif():
+            await pg.goto(BASE + "/#notificacoes"); await pg.wait_for_timeout(2500); await fecha_folha(pg)
+            await clica(pg, '[data-act="notifprefs"]', 1500)
+            confere(await pg.locator('#layer [data-act="pushpref"]').count() == 1, "real · Notificações: Avisos no celular")
+            await foto("11-notificacoes"); await fecha_folha(pg)
+        await passo("notificações", notif)
+        # 7. sem erros e sem e-mail
+        tudo = await pg.evaluate("document.documentElement.outerHTML")
+        outros = {m.lower() for m in re.findall(r"[\w.+-]+@[a-z0-9-]+(?:\.[a-z0-9-]+)*\.[a-z]{2,}\b", tudo, re.I)} - EMAILS_OK
+        outros = {m for m in outros if not re.search(r"\.(png|jpe?g|webp|svg|js|css)$", m)}
+        confere(not outros, "real · nenhum e-mail na tela", ", ".join(sorted(m[0] + "…@" + m.split("@")[1] for m in outros)))
+        confere(not erros, "real · sem erro de JavaScript", "; ".join(erros[:3]))
+        await ctx.close()
+
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch()
@@ -1074,6 +1228,7 @@ async def main():
         if "resumo" in G and OFFLINE: await g_resumo(b)
         if "redes" in G and OFFLINE: await g_redes(b)
         if "logado" in G and not OFFLINE: await g_logado(b)
+        if "real" in G and not OFFLINE: await g_real(b)
         if "layout" in G:
             for w, escuro in ((390, True), (1280, False)):
                 await g_sempre(b, w, escuro, "layout"); await g_card(b, w, escuro, "layout")
