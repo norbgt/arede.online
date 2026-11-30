@@ -1,4 +1,5 @@
-// arede.online · REDES: lê o feed público de um perfil em outra rede (Letterboxd, Substack, Medium, Pinterest, YouTube)
+// arede.online · REDES: lê o feed público de um perfil em outra rede (Letterboxd, Substack, Medium, Tumblr, Pinterest, YouTube)
+// 30/11 (Amanda): Tumblr, pelo feed público do blog (nome.tumblr.com/rss).
 // e devolve as publicações em formato único. Só leitura, só o que já é público, nada é guardado aqui.
 // O endereço do feed é montado pela função a partir da rede e do nome de usuário: ela não busca endereços arbitrários.
 // 19/11 (Amanda): YouTube. A rede.online não recebe vídeos (custam caro e são difíceis de checar); o canal conectado aparece no perfil
@@ -46,6 +47,8 @@ function alvo(rede: string, bruto: string): Alvo | null {
     return /^[A-Za-z0-9_]{2,30}$/.test(u) ? { rede, usuario: u, feed: `https://letterboxd.com/${u}/rss/`, perfil: `https://letterboxd.com/${u}/` } : null; }
   if (rede === "medium") { u = u.replace(/^medium\.com\//i, "").replace(/^feed\//i, "").replace(/^@/, "").split("/")[0];
     return /^[A-Za-z0-9_.-]{1,40}$/.test(u) ? { rede, usuario: u, feed: `https://medium.com/feed/@${u}`, perfil: `https://medium.com/@${u}` } : null; }
+  if (rede === "tumblr") { u = u.replace(/^tumblr\.com\/(blog\/(view\/)?)?/i, "").replace(/\.tumblr\.com.*$/i, "").replace(/^@/, "").split("/")[0].toLowerCase();
+    return /^[a-z0-9-]{1,32}$/.test(u) ? { rede, usuario: u, feed: `https://${u}.tumblr.com/rss`, perfil: `https://www.tumblr.com/${u}` } : null; }
   if (rede === "pinterest") { u = u.replace(/^([a-z]{2}\.)?pinterest\.[a-z.]+\//i, "").replace(/^@/, "").replace(/\/(feed\.rss|_saved|_created)$/i, "").replace(/\.rss$/i, "");
     const [p, b] = u.split("/");
     if (!/^[A-Za-z0-9_.-]{3,40}$/.test(p || "") || (b && !/^[A-Za-z0-9_-]{1,80}$/.test(b))) return null;
@@ -295,6 +298,7 @@ function le(a: Alvo, xml: string) {
     } else {
       tx = limpa(a.rede === "substack" ? (texto(it.description) || corpo) : corpo).replace(/\s*Continue reading on [^.]*»?\s*$/i, "");
     }
+    if (a.rede === "tumblr" && !titulo) titulo = trecho(tx).slice(0, 90) || "Publicação no Tumblr";   // post de foto ou citação não tem título
     return { titulo: titulo || "Sem título", ano, url, texto: trecho(tx), imagem: img && img.startsWith("https://") ? img : null, data: data ? new Date(data).toISOString() : null, tipo, nota, repost };
   }).filter((i: any) => /^https?:\/\//.test(i.url));
   const nome = limpa(texto(ch.title)).replace(/^Letterboxd\s*-\s*/i, "").replace(/\s+on Medium$/i, "").replace(/^Stories by\s+/i, "");
