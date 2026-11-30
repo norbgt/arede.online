@@ -1114,6 +1114,7 @@ async def g_real(b):
                 await clica(pg, '#layer [data-act="regrasok"]', 6000)
             else: await pg.wait_for_timeout(4500)
             e = await ferr(); confere(not e and not await folha(pg), "real · publicação enviada", e or await tela())
+            confere("perfil" in await onde(), "real · depois de publicar, vai para o perfil", await onde())
             await pg.goto(BASE + "/#perfil"); await pg.wait_for_timeout(3500); await fecha_folha(pg)
             confere(marca in await pg.evaluate("document.body.innerText"), "real · publicação aparece no perfil")
             await foto("03-perfil-com-publicacao")
