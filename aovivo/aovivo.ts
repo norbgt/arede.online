@@ -1,4 +1,4 @@
-// AO VIVO (11 nov 2026): confere, a cada 30 minutos, qual transmissão cada canal oficial tem no ar.
+// AO VIVO (11 nov 2026): confere, a cada 10 minutos, qual transmissão cada canal oficial tem no ar.
 // Lê só a página pública "ao vivo" de cada canal no YouTube e guarda o código do vídeo e o estado.
 // Não baixa, não grava e não retransmite nada: quem exibe o vídeo é o player do próprio canal.
 // Só responde a quem traz a chave do coletor (a mesma do agendador do banco).
@@ -48,6 +48,38 @@ Deno.serve(async (req: Request) => {
       return { k: c.k, video: estado === "fora" ? null : v, estado, titulo, inicio: estado === "fora" ? "" : ini, tdbg, via: canon.includes("watch") ? "canon" : "dados" };
     } catch (e) { return { k: c.k, erro: String(e).slice(0, 80) }; }
   }));
+
+  // 30/11 (Amanda): com a chave gratuita da YouTube Data API (segredo YOUTUBE_API_KEY), a conferência fica certa:
+  // o estado, o título e o horário vêm da API (1 consulta para todos os vídeos achados), e o canal cuja página não abriu
+  // é conferido pelos últimos envios do próprio canal (2 consultas). Fica bem abaixo da cota grátis de 10.000 por dia.
+  const KEY = Deno.env.get("YOUTUBE_API_KEY") || "";
+  if (KEY) {
+    try {
+      const api = async (path: string) => { const r = await fetch(`https://www.googleapis.com/youtube/v3/${path}&key=${KEY}`, { signal: AbortSignal.timeout(15000) }); return r.ok ? r.json() : null; };
+      const canalDe = Object.fromEntries(canais.map((c: { k: string; canal: string }) => [c.k, c.canal]));
+      const cand: Record<string, string[]> = {};
+      for (const x of res as any[]) {
+        if (x.video) cand[x.k] = [x.video];
+        else if ("erro" in x && /^UC[\w-]{22}$/.test(canalDe[x.k] || "")) {
+          const pl = await api(`playlistItems?part=contentDetails&maxResults=5&playlistId=UU${canalDe[x.k].slice(2)}`);
+          cand[x.k] = (pl?.items || []).map((i: any) => i.contentDetails?.videoId).filter(Boolean);
+        }
+      }
+      const ids = [...new Set(Object.values(cand).flat())].slice(0, 50);
+      const vs = ids.length ? await api(`videos?part=snippet,liveStreamingDetails&id=${ids.join(",")}`) : null;
+      const por = Object.fromEntries((vs?.items || []).map((v: any) => [v.id, v]));
+      for (let i = 0; i < res.length; i++) {
+        const x: any = res[i], l = (cand[x.k] || []).map((id) => por[id]).filter(Boolean);
+        if (!l.length) continue;
+        const vivo = l.find((v: any) => v.snippet?.liveBroadcastContent === "live");
+        const prox = l.filter((v: any) => v.snippet?.liveBroadcastContent === "upcoming").sort((a: any, b: any) => String(a.liveStreamingDetails?.scheduledStartTime).localeCompare(String(b.liveStreamingDetails?.scheduledStartTime)))[0];
+        const v = vivo || prox;
+        (res as any[])[i] = v ? { k: x.k, video: v.id, estado: vivo ? "aovivo" : "agendado", titulo: String(v.snippet?.title || "").slice(0, 140),
+            inicio: (vivo ? v.liveStreamingDetails?.actualStartTime : v.liveStreamingDetails?.scheduledStartTime) || "", via: "api" }
+          : { k: x.k, video: null, estado: "fora", titulo: "", inicio: "", via: "api" };
+      }
+    } catch (_e) { /* sem resposta da API: vale a leitura da página */ }
+  }
 
   const bons = res.filter((x) => !("erro" in x));
   const { data: n } = await sb.rpc("aovivo_grava", { p_chave: chave, p_dados: bons });
