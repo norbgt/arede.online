@@ -223,7 +223,9 @@ export const SUBTEMAS_TERMOS: Record<string, [string, RegExp][]> = {
   "Ciência e tecnologia": [
     ["Pesquisa", T("pesquisa\\w*", "pesquisador\\w*", "cientist\\w*", "ciencia\\w*", "estudo\\w*", "descoberta\\w*", "nasa", "astronom\\w*", "espacial", "biologo\\w*", "arqueolog\\w*", "fisica", "research\\w*", "scientists?", "study", "space", "quantum", "investigadores?", "arqueologos?")],
     ["Inteligência artificial", T("inteligencia artificial", "ia", "chatgpt", "openai", "anthropic", "claude", "gemini", "nvidia", "artificial intelligence", "ai", "machine learning", "algoritmo\\w*")],
-    ["Internet e dados", T("internet", "redes sociais", "dados pessoais", "lgpd", "hacker\\w*", "ataque hacker", "ciberataque\\w*", "seguranca digital", "big techs?", "privacidade", "vazamento\\w*", "cyber\\w*", "data", "privacy", "social media")],
+    ["Internet e dados", T("internet", "redes sociais", "dados pessoais", "lgpd", "hacker\\w*", "ataque hacker", "ciberataque\\w*", "seguranca digital", "privacidade", "vazamento\\w*", "cyber\\w*", "data", "privacy", "social media")],
+    ["Regulação digital", T("regulac\\w* d[aeo]s? (plataformas|big techs?|redes|internet|ia|inteligencia artificial)", "mercados? digita\\w*", "pl das fake news", "pl 2630", "marco civil", "soberania digital", "anpd", "dsa", "digital services act", "dma", "digital markets act", "imposto digital", "taxa digital", "digital tax", "platform regulation", "regulacion de plataformas")],
+    ["Big techs", T("big techs?", "alphabet", "google", "meta platforms", "amazon", "microsoft", "apple", "tiktok", "bytedance", "plataformas digitais", "tech giants?")],
     ["Tecnologia social", T("tecnologia social", "inclusao digital", "software livre", "codigo aberto", "open source", "tecnologias? sociais", "letramento digital")],
   ],
   "Cultura": [
