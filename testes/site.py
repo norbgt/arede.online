@@ -596,7 +596,7 @@ async def g_seguir(b):
         await pg.goto(BASE + "/?teste=1&v=2#org-u-" + jim); await pg.wait_for_timeout(2200); await fecha_folha(pg)
         confere(await pg.locator('.segped [data-act="segaceita"]').count() == 1 and await pg.locator('.segped [data-act="segrecusa"]').count() == 1, "seguir · quem pediu aparece com Aceitar e Recusar")   # 25/11: faixa no perfil
         await clica(pg, '.phacoes [data-act="topomais"]', 700)
-        confere(await pg.locator('#layer [data-act="topolink"]').count() == 1 and await pg.locator('#layer [data-act="segrecusa"]').count() == 1 and await pg.locator('#layer [data-act="bloqpede"]').count() == 1, "seguir · ⋯ tem Copiar link, Recusar e Bloquear")
+        confere(await pg.locator('#layer [data-act="topolink"]').count() == 0 and await pg.locator('#layer [data-act="segrecusa"]').count() == 1 and await pg.locator('#layer [data-act="bloqpede"]').count() == 1, "seguir · ⋯ tem Recusar e Bloquear (Copiar link fica no compartilhar)")
         await fecha_folha(pg)
         await clica(pg, '.segped [data-act="segaceita"]', 1500)
         confere((await pg.locator(pil).first.inner_text()).strip() == "Seguindo", "seguir · aceitar cria o vínculo dos dois lados")
@@ -703,7 +703,8 @@ async def g_seguir(b):
         await pg.fill("#rptxt", "Atendemos de terça a domingo."); await clica(pg, '#layer [data-act="msgrespnova"]', 900)
         confere(await pg.evaluate("document.querySelector('#layer .sheet') && document.querySelector('#layer .sheet').innerText.includes('terça a domingo')"), "mensagens · resposta pronta pode ser editada")
         await fecha_folha(pg); await pg.goto(BASE + "/?teste=1&v=40#pg-00000000-0000-4000-8000-0000000000ad"); await pg.wait_for_timeout(1800); await fecha_folha(pg)
-        await clica(pg, '.phacoes [data-act="topomais"]', 700); await clica(pg, '#layer [data-act="paginaedita"]', 800)   # 23/11: Editar página fica no ⋯
+        confere(await pg.locator('.phacoes > [data-act="paginaedita"]').count() == 1, "página · dono vê Editar página no alto, como Sua conta no perfil")
+        await clica(pg, '.phacoes [data-act="paginaedita"]', 800)   # 1/12 (Amanda): editar abre direto, no alto à direita
         if await pg.locator('#layer [data-act="equipe"]').count():
             await clica(pg, '#layer [data-act="equipe"]', 900); await pg.fill("#equsu", "@caio_teste"); await clica(pg, '#layer [data-act="equipepoe"]', 1000)
             confere(await pg.evaluate("document.querySelector('#layer .sheet').innerText.includes('@caio_teste')"), "equipe · a dona põe alguém pelo @")
@@ -1080,8 +1081,10 @@ async def g_real(b):
                 print("diag botão travado:", sel, "faltando:", falta, flush=True)
             await clica(pg, sel, espera)
         onde = lambda: pg.evaluate("location.pathname + location.hash")
-        async def pelo_mais(act):   # as ações do dono ficam no ⋯ do topo (padrão de 23/11): abre o ⋯ certo e toca na ação
+        async def pelo_mais(act):   # 1/12: editar fica à vista no alto; as outras ações do dono ficam no ⋯
             if await pg.locator(f'#layer [data-act="{act}"]').count(): return True
+            if await pg.locator(f'.phacoes > [data-act="{act}"]').count():
+                await pg.locator(f'.phacoes > [data-act="{act}"]').first.evaluate("e => e.click()"); await pg.wait_for_timeout(1200); return True
             n = await pg.locator('[data-act="topomais"]').count()
             for i in range(min(n, 6)):
                 await pg.locator('[data-act="topomais"]').nth(i).evaluate("e => e.click()"); await pg.wait_for_timeout(600)
@@ -1178,7 +1181,7 @@ async def g_real(b):
             hs = await onde(); confere("org-os-" in hs, "real · comunidade com votações criada", (await ferr()) or await tela())
             if "org-os-" not in hs: return
             await fecha_folha(pg); await foto("08-comunidade")
-            n = await pelo_mais("orsedita"); confere(n, "real · comunidade: ⋯ › Editar comunidade")
+            n = await pelo_mais("orsedita"); confere(n, "real · comunidade: Editar comunidade no alto")
             if not n: return
             confere(await pg.locator("#orsvdias").count() == 1, "real · Editar comunidade: Quem vota nas votações")
             if await pg.locator("#orsvdias").count():
