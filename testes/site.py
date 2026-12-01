@@ -1275,6 +1275,19 @@ async def main():
         await b.close()
     json.dump({"base": BASE, "grupos": GRUPOS, "certos": len(certos), "falhas": falhas, "avisos": avisos}, open(f"{OUT}/resultado.json", "w"), ensure_ascii=False, indent=1)
     print(f"\nGrupos: {', '.join(GRUPOS)}\n{len(certos)} certos, {len(falhas)} falhas, {len(avisos)} avisos")
+    # 1/12 (Amanda): no teste do site no ar, as falhas viram um item na Caixa do painel (um por dia), pela conta de teste
+    if falhas and not OFFLINE and os.environ.get("TESTE_CHAVE"):
+        try:
+            import urllib.request, glob
+            sess = await sessao_teste()
+            chave = next((m for f in glob.glob(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "**", "*.js"), recursive=True)
+                          for m in re.findall(r"sb_publishable_[A-Za-z0-9_-]{10,}", open(f, errors="ignore").read())), "")
+            resumo = f"Grupos: {', '.join(GRUPOS)} · {len(certos)} certos\n" + "\n".join("• " + x[:220] for x in falhas[:15])
+            req = urllib.request.Request("https://zbmzabgdejylpmabujad.supabase.co/rest/v1/rpc/teste_aviso", method="POST",
+                data=json.dumps({"p_falhas": len(falhas), "p_resumo": resumo}).encode(),
+                headers={"apikey": chave, "Authorization": "Bearer " + sess["access_token"], "Content-Type": "application/json"})
+            urllib.request.urlopen(req, timeout=30); print("Aviso na Caixa do painel.")
+        except Exception as e: print("Não deu para avisar na Caixa:", type(e).__name__)
     sys.exit(1 if falhas else 0)
 
 asyncio.run(main())
