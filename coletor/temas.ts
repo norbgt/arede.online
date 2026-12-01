@@ -16,7 +16,7 @@ export const TEMAS_TERMOS: [string, RegExp][] = [
     "congresso", "senado\\w*", "senador\\w*", "deputad\\w*", "camara dos deputados", "camara municipal", "camara aprova", "comissao aprova", "plenario", "vereador\\w*", "assembleia legislativa", "eleic\\w*", "eleitor\\w*", "eleitora\\w*",
     "candidat\\w*", "partido\\w*", "pt", "pl", "psdb", "mdb", "psol", "uniao brasil", "psb", "pdt", "psd", "federacao partidaria", "partidari\\w*", "debate eleitoral", "labor party", "exalcalde\\w*", "republicanos", "presidente da republica", "planalto", "ministr[oa]s?", "ministerio\\w*", "governador\\w*", "governo",
     "prefeit[oa]s?", "prefeitura\\w*", "lula", "bolsonaro", "alcolumbre", "hugo motta", "governo federal", "governo lula", "base aliada", "oposicao", "cpmi", "cpi", "projeto de lei", "pec", "plp",
-    "medida provisoria", "impeachment", "veto\\w*", "sancion\\w*", "orcamento", "ajuste fiscal", "arcabouco", "emenda\\w* parlamentar\\w*", "reforma ministerial", "licitac\\w*", "audiencia publica",
+    "medida provisoria", "impeachment", "veto\\w*", "sancion\\w*", "orcamento", "ajuste fiscal", "arcabouco", "emenda\\w* parlamentar\\w*", "reforma ministerial", "secretariado", "licitac\\w*", "audiencia publica",
     "orcamento participativo", "conselho municipal", "consulta publica", "plebiscito", "referendo", "tse", "urna\\w*", "gestao publica", "servidor\\w* public\\w*",
     "congress", "senate", "senator\\w*", "lawmaker\\w*", "mps", "election\\w*", "voter\\w*", "campaign", "democrat\\w*", "republican\\w*", "white house", "governor\\w*", "mayor\\w*", "parliament\\w*", "prime minister",
     "congreso", "senado", "diputad\\w*", "elecciones", "eleccion", "votantes", "gobierno", "gobernador\\w*", "alcalde\\w*", "presidencia", "parlamento", "oficialismo", "oposicion", "psoe", "vox", "feijoo")],
@@ -27,13 +27,13 @@ export const TEMAS_TERMOS: [string, RegExp][] = [
     "emprego\\w*", "desemprego", "trabalh\\w*", "salario\\w*", "salario minimo", "renda", "clt", "escala 6x1", "jornada", "greve\\w*", "sindicat\\w*", "aposentadori\\w*", "inss", "previdencia", "vagas de emprego",
     "bolsa familia", "beneficio\\w*", "pix", "fgts", "mei", "petrobras", "anp", "aneel", "ceo", "boeing", "airbus", "embraer", "turismo", "conta de luz", "combustive\\w*", "gasolina", "diesel", "precos?", "custo de vida", "consumidor\\w*",
     "economy", "inflation", "banks?", "banking", "interest rates?", "stocks?", "shares", "market\\w*", "investor\\w*", "earnings", "profit\\w*", "revenue", "tariff\\w*", "jobs", "unemployment", "wages?", "workers?", "strike\\w*", "union\\w*", "entrepreneurs?",
-    "economia", "inflacion", "tasas?", "mercados?", "empleo\\w*", "desempleo", "trabajador\\w*", "salarios?", "huelga\\w*", "impuestos?", "precios?", "empresas?", "paro de \\w+")],
+    "economia", "inflacion", "tasas?", "mercados?", "empleo\\w*", "desempleo", "trabajador\\w*", "salarios?", "huelga\\w*", "impuestos?", "precios?", "empresas?", "paro de \\w+", "tesouro direto", "tarifaco", "sobretaxa\\w*", "guerra comercial", "balanca comercial", "bitcoin", "criptomoeda\\w*")],
   ["Segurança pública", T(
     "policia\\w*", "pm", "pf", "policia federal", "prf", "delegacia\\w*", "delegad\\w*", "preso\\w*", "presa\\w*", "prisao", "prisoes", "prende\\w*", "detid\\w*", "suspeit\\w*",
     "operacao", "crime\\w*", "criminos\\w*", "desaparecid\\w*", "corpo de", "corpo e encontrado", "encontrad[oa] mort[oa]", "afogad\\w*", "homicidio\\w*", "assassin\\w*", "tiro\\w*", "baleado\\w*", "assalto\\w*", "roubo\\w*", "furto\\w*", "furta\\w*", "ladr\\w*", "golpe\\w*",
     "trafico", "traficante\\w*", "faccao", "faccoes", "milicia\\w*", "sequestro\\w*", "violencia", "agress\\w*", "estupro\\w*", "feminicidio\\w*", "abuso\\w*", "chacina\\w*", "tiroteio\\w*", "presidio\\w*", "penitenciari\\w*", "sistema prisional", "detento\\w*", "carcerari\\w*",
     "police", "arrest\\w*", "crime\\w*", "murder\\w*", "shooting", "killed", "stabbing", "gang\\w*", "prison\\w*", "body found", "missing", "drink spiking", "sexual assault",
-    "policia", "detenido\\w*", "asesinat\\w*", "homicidio", "narcotrafico", "carcel", "sicarios?", "carteles?", "crimen")],
+    "policia", "detenido\\w*", "asesinat\\w*", "homicidio", "narcotrafico", "carcel", "sicarios?", "carteles?", "crimen", "estelionat\\w*", "fraude\\w*", "golpista\\w*")],
   ["Justiça", T(
     "justica", "juiz\\w*", "supremo", "audiencia (nacional|provincial|de \\w+)", "juiza\\w*", "tribunal", "tribunais", "stf", "stj", "tst", "trf\\w*", "tj\\w{2}", "ministro do stf", "fachin", "moraes", "dino", "gilmar", "pgr", "procurador\\w*", "ministerio publico", "mp", "defensoria\\w*",
     "denuncia\\w*", "condenad\\w*", "condenac\\w*", "absolvid\\w*", "julgamento\\w*", "julga\\w*", "juri", "sentenca", "habeas corpus", "processo\\w*", "acusad\\w*", "reu", "inquerito\\w*", "investigac\\w*", "indiciad\\w*", "delac\\w*", "fake news",
@@ -45,13 +45,13 @@ export const TEMAS_TERMOS: [string, RegExp][] = [
     "lgbt\\w*", "lgbtqia\\w*", "trans", "transfobia", "homofobia", "pessoa\\w* com deficiencia", "deficiencia", "acessibilidade", "autis\\w*", "idos[oa]s", "crianca\\w*", "infanc\\w*", "adolescente\\w*",
     "juventude", "jovens", "refugiad\\w*", "migrante\\w*", "imigrante\\w*", "populacao de rua", "situacao de rua", "trabalho escravo", "trabalho infantil", "trabalho de cuidado", "inclusao social",
     "human rights", "civil rights", "racism", "racial", "indigenous", "women", "gender", "lgbtq\\w*", "transgender", "disabilit\\w*", "refugee\\w*", "migrants?", "immigrants?", "discrimination", "equality",
-    "derechos humanos", "racismo", "indigenas?", "mujeres", "genero", "migrantes", "refugiados", "discriminacion", "igualdad")],
+    "derechos humanos", "racismo", "indigenas?", "mujeres", "genero", "migrantes", "refugiados", "discriminacion", "igualdad", "terceira idade", "pessoa idosa")],
   ["Saúde", T(
     "saude", "sus", "hospita\\w*", "ubs", "upa", "posto\\w* de saude", "medic[oa]s?", "enfermeir\\w*", "vacina\\w*", "vacinac\\w*", "imuniza\\w*", "dengue", "chikungunya", "zika", "covid\\w*", "gripe",
     "influenza", "sarampo", "tuberculose", "hiv", "aids", "cancer", "diabetes", "obesidade", "doenca\\w*", "epidemi\\w*", "pandemi\\w*", "surto\\w*", "anvisa", "remedio\\w*", "medicament\\w*",
     "saude mental", "depressao", "ansiedade", "suicidio", "cirurgia\\w*", "transplante\\w*", "exames?", "pacientes?", "glaucoma", "bulas?", "ozempic", "wegovy", "cerebro", "hormonio\\w*", "sono", "novembro azul", "outubro rosa", "sintoma\\w*", "tratamento\\w*", "plano\\w* de saude", "oms", "opas", "fiocruz", "psicolog\\w*", "alzheimer", "suplemento\\w*", "creatina", "vitamina\\w*", "nutric\\w*", "clinicas?", "clinics?",
     "health", "hospital\\w*", "doctors?", "nurses?", "vaccin\\w*", "disease\\w*", "outbreak\\w*", "virus", "cancer", "mental health",
-    "salud", "hospitales", "medicos?", "vacunas?", "enfermedad\\w*", "brote\\w*")],
+    "salud", "hospitales", "medicos?", "vacunas?", "enfermedad\\w*", "brote\\w*", "farmacia\\w*", "mounjaro")],
   ["Educação", T(
     "educac\\w*", "escola\\w*", "ensino", "aluno\\w*", "aluna\\w*", "estudante\\w*", "professor\\w*", "professora\\w*", "docente\\w*", "universidade\\w*", "faculdade\\w*", "enem", "sisu", "prouni",
     "fies", "vestibular\\w*", "mec", "inep", "creche\\w*", "alfabetiza\\w*", "merenda", "sala\\w* de aula", "bolsa\\w* de estudo", "pos-graduacao", "capes", "cnpq", "iftm", "if\\w{2,3}", "usp", "unicamp", "unesp", "ufmg", "ufrj", "estagio\\w*",
@@ -63,7 +63,7 @@ export const TEMAS_TERMOS: [string, RegExp][] = [
     "enchente\\w*", "inundac\\w*", "chuva\\w*", "temporal", "seca", "estiagem", "onda de calor", "calor extremo", "frente fria", "ciclone\\w*", "tempestade\\w*", "deslizamento\\w*", "defesa civil", "terremoto\\w*", "sismo\\w*",
     "energia solar", "energia eolica", "renovave\\w*", "transicao energetica", "petroleo na foz", "oceano\\w*", "recicla\\w*", "plastico\\w*",
     "climate", "environment\\w*", "el nino", "la nina", "emissions?", "deforestation", "wildfires?", "floods?", "flooding", "storms?", "hurricanes?", "drought", "heatwave", "renewable\\w*", "species", "pollution", "earthquake\\w*",
-    "clima", "ambiental", "medio ambiente", "deforestacion", "incendios?", "inundaciones", "tormenta", "huracan", "sequia", "emisiones", "contaminacion", "temblor", "sismo")],
+    "clima", "ambiental", "medio ambiente", "deforestacion", "incendios?", "inundaciones", "tormenta", "huracan", "sequia", "emisiones", "contaminacion", "temblor", "sismo", "massa de ar", "inmet", "meteorolog\\w*", "efeito estufa", "mudanc\\w* climatic\\w*")],
   /* 30/11 (Amanda): tema Animais */
   ["Animais", T(
     "animais", "animal", "bicho\\w*", "pets?", "cachorr\\w*", "caes", "cadela\\w*", "gat[oa]s?", "gatinh\\w*", "filhote\\w*", "veterinari\\w*", "castrac\\w*", "adoc\\w* de animais", "adote um \\w+",
@@ -75,7 +75,7 @@ export const TEMAS_TERMOS: [string, RegExp][] = [
     "rodovia\\w*", "estrada\\w*", "br-\\d+", "tarifa zero", "passagem de onibus", "aplicativo\\w* de transporte", "uber", "motoboy\\w*", "aeroporto\\w*", "voo\\w*", "aviao", "portos?(?! alegre| velho| seguro| rico)", "porto\\w* (de|do|maritimo)", "obras? viar\\w*",
     "acidente\\w*", "colisao", "motorista\\w*", "lei seca", "embriaguez ao volante", "capotou", "capotamento", "atropela\\w*", "engavetamento",
     "transit", "subway", "buses", "bus", "trains?", "rail\\w*", "traffic", "commut\\w*", "cycling", "bike lanes?", "airport\\w*", "flights?", "crash\\w*",
-    "movilidad", "autobus\\w*", "subte", "trenes", "tren", "transito", "trafico vehicular", "ciclovia\\w*", "aeropuerto\\w*", "vuelos?", "vialidad", "accidente\\w*")],
+    "movilidad", "autobus\\w*", "subte", "trenes", "tren", "transito", "trafico vehicular", "ciclovia\\w*", "aeropuerto\\w*", "vuelos?", "vialidad", "accidente\\w*", "anac", "companhia\\w* aerea\\w*", "airline\\w*")],
   ["Moradia", T(
     "moradia\\w*", "habitac\\w*", "minha casa,? minha vida", "mcmv", "aluguel", "alugue\\w*", "despejo\\w*", "reintegrac\\w* de posse", "ocupac\\w*", "sem-teto", "sem teto", "mtst", "favela\\w*",
     "periferia\\w*", "financiamento imobiliario", "urbanismo", "plano diretor", "zoneamento", "regularizacao fundiaria", "area\\w* de risco", "habitacao popular", "desabrigad\\w*", "sem casa", "desalojad\\w*",
@@ -91,19 +91,19 @@ export const TEMAS_TERMOS: [string, RegExp][] = [
     "agronegocio", "agro", "safra\\w*", "colheita\\w*", "plantio", "soja", "milho", "cafe", "gado", "pecuaria", "agrotox\\w*", "pesca\\w*", "horta\\w*", "assentamento\\w*", "mst",
     "reforma agraria", "embrapa", "conab", "merenda", "restaurante\\w* popula\\w*", "cozinha\\w* solidaria\\w*", "feira\\w* livre\\w*", "feira\\w* organica\\w*",
     "hunger", "food", "farm\\w*", "agricultur\\w*", "crops?", "harvest", "livestock", "fisher\\w*",
-    "hambre", "alimentos?", "alimentacion", "agricultura", "agricultores", "cosecha\\w*", "campesinos?")],
+    "hambre", "alimentos?", "alimentacion", "agricultura", "agricultores", "cosecha\\w*", "campesinos?", "frigorific\\w*")],
   ["Ciência e tecnologia", T(
     "ciencia\\w*", "cientist\\w*", "pesquisa\\w*", "pesquisador\\w*", "estudo\\w*", "descoberta\\w*", "tecnologia\\w*", "inteligencia artificial", "ia", "chatgpt", "openai", "anthropic", "nvidia",
     "google", "apple", "meta platforms", "microsoft", "big techs?", "internet", "redes sociais", "algoritmo\\w*", "dados pessoais", "lgpd", "hacker\\w*", "ataque hacker", "ciberataque\\w*", "seguranca digital",
     "aplicativo\\w*", "celular\\w*", "smartphone\\w*", "5g", "satelite\\w*", "espacial", "estacao espacial", "nasa", "astronom\\w*", "foguete\\w*", "lua", "marte", "robo\\w*", "chip\\w*", "semicondutor\\w*", "biologo\\w*", "arqueolog\\w*", "fisica quantica",
     "science", "scientists?", "research\\w*", "study", "artificial intelligence", "ai", "tech", "technology", "software", "cyber\\w*", "space", "rocket\\w*", "satellites?", "quantum",
-    "ciencia", "cientificos?", "investigadores?", "tecnologia", "inteligencia artificial", "espacio", "arqueologos?")],
+    "ciencia", "cientificos?", "investigadores?", "tecnologia", "inteligencia artificial", "espacio", "arqueologos?", "iphone\\w*", "android", "whatsapp", "notebook\\w*", "smartwatch\\w*", "soberania digital", "mercados? digita\\w*")],
   ["Cultura", T(
     "cultura\\w*", "cultural", "arte\\w*", "artista\\w*", "museu\\w*", "exposic\\w*", "cinema", "filme\\w*", "documentario\\w*", "curta\\w*-metrage\\w*", "festival\\w*", "musica\\w*", "musico\\w*", "cantor\\w*",
     "cantora\\w*", "teatro\\w*", "danca", "livro\\w*", "literatura", "escritor\\w*", "escritora\\w*", "poesia", "poeta\\w*", "patrimonio", "carnaval", "samba", "funk", "lei rouanet", "lei paulo gustavo",
     "biblioteca\\w*", "premio\\w*", "oscar", "bienal", "folclore", "religia\\w*", "papa", "igreja\\w*", "minc", "tatua\\w*",
     "culture", "art", "artists?", "museums?", "film\\w*", "movies?", "music\\w*", "books?", "novels?", "theat(?:er|re)", "festival\\w*", "pope",
-    "cultura", "artistas?", "museo\\w*", "pelicula\\w*", "musica", "libros?", "teatro", "festival")],
+    "cultura", "artistas?", "museo\\w*", "pelicula\\w*", "musica", "libros?", "teatro", "festival", "tombament\\w*", "iphan")],
   ["Mundo", T(
     "internacional\\w*", "diplomac\\w*", "diplomat\\w*", "embaixad\\w*", "itamaraty", "chanceler\\w*", "onu", "nacoes unidas", "otan", "g20", "g7", "brics", "mercosul", "uniao europeia", "cupula",
     "guerra\\w*", "conflito\\w*", "cessar-fogo", "cessar fogo", "bombardeio\\w*", "ataque\\w* aere\\w*", "invasao", "tropas", "militar\\w*", "exercito\\w*", "sancoes", "acordo de paz", "soberania", "misse\\w*",
@@ -135,7 +135,7 @@ export const TEMAS_TERMOS: [string, RegExp][] = [
     "imove\\w*", "imobiliari\\w*", "apartamento\\w* a venda", "casa\\w* a venda", "condominio\\w*", "decorac\\w*", "limpeza", "faxina", "jardinagem", "dicas? para", "como limpar", "encanador\\w*", "tubulac\\w*", "eletrodomestic\\w*", "receitas? (de|para)", "recipes?", "recetas?",
     "black friday", "promoc\\w*", "desconto\\w*", "cupom", "cupons", "oferta\\w*", "compras", "monitor gamer",
     "cars?", "real estate", "homes for sale", "for sale", "three-bed", "bedroom", "property market", "holiday shopping", "discounts?",
-    "coches?", "inmobiliari\\w*", "fontanero", "tuberias", "rebajas", "tienda\\w*", "ofertas?")],
+    "coches?", "inmobiliari\\w*", "fontanero", "tuberias", "rebajas", "tienda\\w*", "ofertas?", "moda", "maquiagem", "beleza", "cor do ano", "pantone", "fashion", "receita\\w*", "aprenda a (fazer|preparar)", "air ?fryer")],
 ];
 
 // subtemas: o mesmo cálculo, só entre os subtemas do tema
@@ -145,11 +145,15 @@ export const SUBTEMAS_TERMOS: Record<string, [string, RegExp][]> = {
     ["Leis e Congresso", T("congresso", "senado\\w*", "senador\\w*", "deputad\\w*", "camara\\w*", "plenario", "comissao aprova", "projeto de lei", "pec", "plp", "medida provisoria", "veto\\w*", "sancion\\w*", "emenda\\w*", "cpmi", "cpi", "assembleia legislativa", "vereador\\w*", "congress", "senate", "lawmaker\\w*", "parliament\\w*", "congreso", "diputad\\w*", "parlamento")],
     ["Serviços públicos", T("servic\\w* public\\w*", "servidor\\w* public\\w*", "gestao publica", "prefeitura\\w*", "concurso\\w* public\\w*", "atendimento", "dni", "cadunico", "licitac\\w*", "obras? public\\w*", "public services?")],
     ["Participação e conselhos", T("orcamento participativo", "conselho\\w* municipa\\w*", "conselho\\w*", "consulta publica", "audiencia publica", "plebiscito", "referendo", "participac\\w* social", "participac\\w* popular", "conferencia\\w*", "town hall")],
+    ["Governos", T("presidente da republica", "planalto", "ministr[oa]s?", "ministerio\\w*", "governador\\w*", "governadora\\w*", "governo (federal|estadual|do estado|lula|de \\w+)", "prefeit[oa]s?", "secretari[oa]s? (de|do|da) \\w+", "secretariado", "decreto\\w*", "primeiro-ministro", "prime minister", "governor\\w*", "mayor\\w*", "white house", "gobierno", "gobernador\\w*", "alcalde\\w*", "presidencia")],
+    ["Partidos", T("partido\\w*", "pt", "pl", "psdb", "mdb", "psol", "uniao brasil", "psb", "pdt", "psd", "republicanos", "federacao partidaria", "filiac\\w*", "labor party", "psoe", "vox", "oposicao", "base aliada", "oficialismo", "oposicion")]
   ],
   "Economia e trabalho": [
     ["Emprego e renda", T("emprego\\w*", "desemprego", "vagas?", "salario\\w*", "salario minimo", "renda", "clt", "escala 6x1", "jornada", "greve\\w*", "sindicat\\w*", "aposentadori\\w*", "inss", "previdencia", "fgts", "bolsa familia", "beneficio\\w*", "jobs", "unemployment", "wages?", "workers?", "strike\\w*", "empleo\\w*", "desempleo", "salarios?", "huelga\\w*", "paro de \\w+")],
     ["Custo de vida", T("inflac\\w*", "ipca", "precos?", "custo de vida", "conta de luz", "gasolina", "diesel", "combustive\\w*", "cesta basica", "aluguel", "consumidor\\w*", "inflation", "cost of living", "prices?", "inflacion", "precios?")],
-    ["Mercado e empresas", T("bolsa\\w*", "ibovespa", "acoes", "mercado financeiro", "dolar", "cambio", "juros", "selic", "copom", "banco central", "banco\\w*", "investiment\\w*", "investidor\\w*", "lucro\\w*", "faturamento", "empresa\\w*", "ipo", "fus\\w*", "aquisic\\w*", "petrobras", "stocks?", "shares", "market\\w*", "investor\\w*", "earnings", "profit\\w*", "banks?", "mercados?", "empresas?")],
+    ["Mercado financeiro", T("bolsa de valores", "bolsas?", "ibovespa", "acoes", "mercado financeiro", "dolar", "cambio", "juros", "selic", "copom", "banco central", "banco\\w*", "tesouro direto", "investiment\\w*", "investidor\\w*", "renda fixa", "cdb", "criptomoeda\\w*", "bitcoin", "stocks?", "shares", "investor\\w*", "interest rates?", "wall street", "nasdaq", "dow jones", "bonds?", "banks?")],
+    ["Empresas e indústria", T("empresa\\w*", "empresari\\w*", "industria\\w*", "varejo", "fusao", "fus(oes|ao) e aquisic\\w*", "aquisic\\w*", "lucro\\w*", "prejuizo\\w*", "faturamento", "balanco", "recuperacao judicial", "falencia", "ipo", "ceo", "petrobras", "embraer", "boeing", "airbus", "earnings", "profit\\w*", "revenue", "empresas?")],
+    ["Comércio exterior", T("exportac\\w*", "importac\\w*", "tarifa\\w*", "tarifaco", "sobretaxa\\w*", "acordo comercial", "guerra comercial", "balanca comercial", "tariff\\w*", "trade war", "trade deal", "aranceles?")],
     ["Impostos e contas públicas", T("imposto\\w*", "tribut\\w*", "reforma tributaria", "cbs", "ibs", "irpf", "imposto de renda", "fiscal", "ajuste fiscal", "arcabouco", "orcamento", "divida publica", "deficit", "superavit", "tax\\w*", "budget", "impuestos?")],
     ["Pequenos negócios", T("pequen[oa]s? (negocios?|empresas?|empresarios?)", "mei", "microempreendedor\\w*", "empreendedor\\w*", "startups?", "comercio local", "small business\\w*", "entrepreneurs?", "pymes?", "emprendedor\\w*")],
     ["Economia solidária", T("economia solidaria", "cooperativa\\w*", "cooperativismo", "banco comunitario", "moeda social", "associac\\w* de produtores", "comercio justo", "fair trade")],
@@ -158,6 +162,7 @@ export const SUBTEMAS_TERMOS: Record<string, [string, RegExp][]> = {
     ["Violência e polícia", T("policia\\w*", "pm", "pf", "prf", "delegacia\\w*", "operacao", "tiro\\w*", "baleado\\w*", "tiroteio\\w*", "homicidio\\w*", "assassin\\w*", "chacina\\w*", "violencia", "agress\\w*", "estupro\\w*", "feminicidio\\w*", "assalto\\w*", "roubo\\w*", "furto\\w*", "golpe\\w*", "desaparecid\\w*", "corpo", "police", "shooting", "murder\\w*", "killed", "stabbing", "policia", "homicidio", "asesinat\\w*")],
     ["Crime organizado", T("faccao", "faccoes", "pcc", "comando vermelho", "milicia\\w*", "trafico", "traficante\\w*", "narcotrafico", "lavagem de dinheiro", "crime organizado", "contrabando", "sicarios?", "carteles?", "cartel", "gang\\w*", "organized crime")],
     ["Sistema prisional", T("presidio\\w*", "penitenciari\\w*", "sistema prisional", "detento\\w*", "carcerari\\w*", "cadeia\\w*", "fuga de presos", "saidinha", "prison\\w*", "inmates?", "carcel\\w*", "presos?")],
+    ["Golpes e fraudes", T("golpe\\w*", "golpista\\w*", "estelionat\\w*", "fraude\\w*", "pix falso", "boleto falso", "phishing", "clonad\\w*", "scam\\w*", "estafa\\w*")],
   ],
   "Justiça": [
     ["STF e tribunais", T("audiencia (nacional|provincial|de \\w+)", "stf", "stj", "tst", "trf\\w*", "tj\\w{2}", "supremo", "ministro do stf", "fachin", "moraes", "dino", "gilmar", "tribunal", "tribunais", "supreme court", "suprema corte", "corte suprema")],
@@ -171,13 +176,15 @@ export const SUBTEMAS_TERMOS: Record<string, [string, RegExp][]> = {
     ["Pessoas com deficiência", T("pessoa\\w* com deficiencia", "deficiencia", "acessibilidade", "autis\\w*", "libras", "cadeirante\\w*", "disabilit\\w*", "discapacidad")],
     ["Povos indígenas", T("indigena\\w*", "povos? originari\\w*", "terra\\w* indigena\\w*", "funai", "yanomami", "guarani\\w*", "demarcac\\w*", "marco temporal", "indigenous", "indigenas?")],
     ["Infância e juventude", T("crianca\\w*", "infanc\\w*", "infantil", "adolescente\\w*", "juventude", "jovens", "eca", "conselho tutelar", "trabalho infantil", "children", "youth", "ninos", "ninas", "infancia")],
+    ["Pessoas idosas", T("idos[oa]s", "terceira idade", "pessoa idosa", "elderly", "older adults", "adultos mayores")],
   ],
   "Saúde": [
-    ["SUS", T("sus", "ubs", "upa", "posto\\w* de saude", "hospita\\w* public\\w*", "fila\\w* d[ae] (cirurgia|atendimento|espera)", "mais medicos", "farmacia popular", "ministerio da saude", "secretaria de saude", "plano\\w* de saude", "anvisa")],
+    ["SUS", T("sus", "ubs", "upa", "posto\\w* de saude", "hospita\\w* public\\w*", "fila\\w* d[ae] (cirurgia|atendimento|espera)", "mais medicos", "farmacia popular", "ministerio da saude", "secretaria de saude")],
     ["Doenças e epidemias", T("alzheimer", "dengue", "chikungunya", "zika", "covid\\w*", "gripe", "influenza", "sarampo", "tuberculose", "hiv", "aids", "cancer", "diabetes", "obesidade", "doenca\\w*", "epidemi\\w*", "pandemi\\w*", "surto\\w*", "virus", "outbreak\\w*", "disease\\w*", "enfermedad\\w*", "brote\\w*")],
     ["Saúde mental", T("saude mental", "depressao", "ansiedade", "suicidio", "psicolog\\w*", "psiquiatr\\w*", "burnout", "caps", "mental health", "salud mental")],
     ["Prevenção", T("vacina\\w*", "vacinac\\w*", "imuniza\\w*", "prevenc\\w*", "novembro azul", "outubro rosa", "exames?", "rastreamento", "vaccin\\w*", "vacunas?")],
     ["Cuidado e bem-estar", T("suplemento\\w*", "creatina", "vitamina\\w*", "nutric\\w*", "bem-estar", "sono", "alimentacao saudavel", "exercicio\\w*", "cuidado\\w*", "envelhecimento", "autocuidado", "wellness", "well-being", "sleep")],
+    ["Remédios e planos", T("remedio\\w*", "medicament\\w*", "farmacia\\w*", "anvisa", "plano\\w* de saude", "bula\\w*", "ozempic", "wegovy", "mounjaro")],
   ],
   "Educação": [
     ["Escola", T("escola\\w*", "ensino fundamental", "ensino medio", "aluno\\w*", "aluna\\w*", "professor\\w*", "professora\\w*", "sala\\w* de aula", "merenda", "creche\\w*", "alfabetiza\\w*", "enem", "schools?", "escuela\\w*")],
@@ -186,7 +193,9 @@ export const SUBTEMAS_TERMOS: Record<string, [string, RegExp][]> = {
     ["Educação popular", T("educacao popular", "cursinho\\w* popula\\w*", "eja", "educacao de jovens e adultos", "paulo freire", "educacao do campo", "biblioteca\\w* comunitaria\\w*")],
   ],
   "Meio ambiente e clima": [
-    ["Eventos extremos", T("enchente\\w*", "inundac\\w*", "chuva\\w*", "temporal", "seca", "estiagem", "onda de calor", "calor extremo", "frente fria", "ciclone\\w*", "tempestade\\w*", "deslizamento\\w*", "defesa civil", "terremoto\\w*", "sismo\\w*", "floods?", "flooding", "storms?", "hurricanes?", "drought", "heatwave", "earthquake\\w*", "inundaciones", "tormenta", "huracan", "sequia", "temblor")],
+    ["Eventos extremos", T("enchente\\w*", "inundac\\w*", "chuva\\w*", "temporal", "seca", "estiagem", "onda de calor", "calor extremo", "ciclone\\w*", "tempestade\\w*", "deslizamento\\w*", "defesa civil", "terremoto\\w*", "sismo\\w*", "floods?", "flooding", "storms?", "hurricanes?", "drought", "heatwave", "earthquake\\w*", "inundaciones", "tormenta", "huracan", "sequia", "temblor")],
+    ["Tempo e previsão", T("previsao do tempo", "frente fria", "massa de ar", "temperatura\\w*", "inmet", "meteorolog\\w*", "climatempo", "weather", "forecast", "pronostico")],
+    ["Mudança do clima", T("cop ?30", "cop ?31", "aquecimento global", "mudanc\\w* climatic\\w*", "emiss\\w*", "carbono", "efeito estufa", "acordo de paris", "climate change", "global warming", "emissions?", "cambio climatico")],
     ["Florestas e biomas", T("aves", "golfinho\\w*", "baleia\\w*", "tartaruga\\w*", "lobo-marinho", "onca\\w*", "wildlife", "desmatamento", "amazonia", "cerrado", "pantanal", "mata atlantica", "caatinga", "floresta\\w*", "queimada\\w*", "incendio\\w* florest\\w*", "biodiversidade", "especie\\w*", "fauna", "flora", "ibama", "icmbio", "garimpo\\w*", "silvestres?", "deforestation", "wildfires?", "species", "deforestacion")],
     ["Água e rios", T("rio\\w*", "agua\\w*", "bacia\\w*", "nascente\\w*", "oceano\\w*", "mar", "praia\\w*", "lago\\w*", "represa\\w*", "rivers?", "ocean\\w*", "water", "rios?")],
     ["Energia", T("energia solar", "energia eolica", "renovave\\w*", "transicao energetica", "petroleo\\w*", "carvao", "hidreletrica\\w*", "energia", "renewable\\w*", "solar", "wind power", "energy")],
@@ -200,8 +209,8 @@ export const SUBTEMAS_TERMOS: Record<string, [string, RegExp][]> = {
   "Mobilidade": [
     ["Transporte público", T("transporte public\\w*", "onibus", "metro", "trem", "trens", "brt", "vlt", "tarifa zero", "passagem de onibus", "transit", "subway", "buses", "bus", "trains?", "autobus\\w*", "subte", "trenes", "tren")],
     ["Trânsito e acidentes", T("motorista\\w*", "lei seca", "transito", "congestionamento\\w*", "acidente\\w*", "colisao", "carreta\\w*", "caminhao", "caminhoes", "tomba\\w*", "ultrapassage\\w*", "pico y placa", "capotou", "capotamento", "atropela\\w*", "engavetamento", "rodovia\\w*", "estrada\\w*", "br-\\d+", "traffic", "crash\\w*", "accidente\\w*", "vialidad")],
-    ["Bicicleta", T("bicicleta\\w*", "ciclovia\\w*", "ciclofaixa\\w*", "ciclista\\w*", "bike\\w*", "cycling", "cyclists?")],
-    ["A pé e calçadas", T("pedestre\\w*", "calcada\\w*", "travessia\\w*", "faixa de pedestre\\w*", "caminhabilidade", "pedestrians?", "sidewalks?")],
+    ["A pé e de bicicleta", T("bicicleta\\w*", "ciclovia\\w*", "ciclofaixa\\w*", "ciclista\\w*", "bike\\w*", "cycling", "cyclists?", "pedestre\\w*", "calcada\\w*", "travessia\\w*", "faixa de pedestre\\w*", "caminhabilidade", "pedestrians?", "sidewalks?")],
+    ["Aviação", T("aviao", "avioes", "voo\\w*", "aeroporto\\w*", "companhia\\w* aerea\\w*", "anac", "airport\\w*", "flights?", "airline\\w*", "aeropuerto\\w*", "vuelos?")],
   ],
   "Moradia": [
     ["Aluguel", T("aluguel", "alugue\\w*", "inquilino\\w*", "rent", "renters?", "tenants?", "alquiler\\w*", "inquilinos?")],
@@ -216,9 +225,9 @@ export const SUBTEMAS_TERMOS: Record<string, [string, RegExp][]> = {
   ],
   "Alimentação e campo": [
     ["Agricultura familiar", T("agricultura familiar", "agricultor\\w*", "agroecolog\\w*", "assentamento\\w*", "mst", "reforma agraria", "campones\\w*", "pronaf", "small farmers?", "campesinos?")],
-    ["Hortas urbanas", T("horta\\w*", "agricultura urbana", "urban farm\\w*", "community gardens?")],
+    ["Agronegócio", T("agronegocio", "agro", "safra\\w*", "colheita\\w*", "soja", "milho", "cafe", "gado", "pecuaria", "frigorific\\w*", "carne bovina", "conab", "embrapa", "crops?", "harvest", "livestock")],
+    ["Hortas e feiras", T("horta\\w*", "agricultura urbana", "urban farm\\w*", "community gardens?", "feira\\w*", "mercado\\w* municipa\\w*", "farmers markets?", "ferias? libres?")],
     ["Fome", T("fome", "inseguranca alimentar", "seguranca alimentar", "cesta basica", "cozinha\\w* solidaria\\w*", "restaurante\\w* popula\\w*", "desnutric\\w*", "hunger", "food insecurity", "hambre")],
-    ["Feiras", T("feira\\w*", "mercado\\w* municipa\\w*", "farmers markets?", "ferias? libres?")],
   ],
   "Ciência e tecnologia": [
     ["Pesquisa", T("pesquisa\\w*", "pesquisador\\w*", "cientist\\w*", "ciencia\\w*", "estudo\\w*", "descoberta\\w*", "nasa", "astronom\\w*", "espacial", "biologo\\w*", "arqueolog\\w*", "fisica", "research\\w*", "scientists?", "study", "space", "quantum", "investigadores?", "arqueologos?")],
@@ -226,6 +235,7 @@ export const SUBTEMAS_TERMOS: Record<string, [string, RegExp][]> = {
     ["Internet e dados", T("internet", "redes sociais", "dados pessoais", "lgpd", "hacker\\w*", "ataque hacker", "ciberataque\\w*", "seguranca digital", "privacidade", "vazamento\\w*", "cyber\\w*", "data", "privacy", "social media")],
     ["Regulação digital", T("regulac\\w* d[aeo]s? (plataformas|big techs?|redes|internet|ia|inteligencia artificial)", "mercados? digita\\w*", "pl das fake news", "pl 2630", "marco civil", "soberania digital", "anpd", "dsa", "digital services act", "dma", "digital markets act", "imposto digital", "taxa digital", "digital tax", "platform regulation", "regulacion de plataformas")],
     ["Big techs", T("big techs?", "alphabet", "google", "meta platforms", "amazon", "microsoft", "apple", "tiktok", "bytedance", "plataformas digitais", "tech giants?")],
+    ["Aparelhos e apps", T("celular\\w*", "smartphone\\w*", "iphone\\w*", "android", "aplicativo\\w*", "whatsapp", "notebook\\w*", "smartwatch\\w*", "gadget\\w*", "5g")],
     ["Tecnologia social", T("tecnologia social", "inclusao digital", "software livre", "codigo aberto", "open source", "tecnologias? sociais", "letramento digital")],
   ],
   "Cultura": [
@@ -234,7 +244,8 @@ export const SUBTEMAS_TERMOS: Record<string, [string, RegExp][]> = {
     ["Literatura", T("livro\\w*", "literatura", "escritor\\w*", "escritora\\w*", "poesia", "poeta\\w*", "biblioteca\\w*", "flip", "books?", "novels?", "libros?")],
     ["Cinema", T("cinema", "filme\\w*", "documentario\\w*", "curta\\w*-metrage\\w*", "oscar", "festival de cinema", "film\\w*", "movies?", "pelicula\\w*")],
     ["Teatro e dança", T("teatro\\w*", "danca\\w*", "espetaculo\\w*", "ballet", "bale", "circo", "theat(?:er|re)", "dance", "teatro")],
-    ["Festas e tradições", T("carnaval", "festa\\w* junina\\w*", "folclore", "patrimonio", "tradic\\w*", "religia\\w*", "papa", "igreja\\w*", "natal", "festa\\w* popular\\w*", "pope", "christmas", "navidad")],
+    ["Festas e tradições", T("carnaval", "festa\\w* junina\\w*", "folclore", "tradic\\w*", "religia\\w*", "papa", "igreja\\w*", "natal", "festa\\w* popular\\w*", "pope", "christmas", "navidad")],
+    ["Patrimônio e memória", T("patrimonio", "tombament\\w*", "iphan", "memoria", "ditadura", "heritage")],
     ["Corpo e tatuagem", T("tatua\\w*", "tattoo\\w*", "piercing\\w*", "body art")],
   ],
   "Mundo": [
@@ -267,8 +278,9 @@ export const SUBTEMAS_TERMOS: Record<string, [string, RegExp][]> = {
   "Casa e consumo": [
     ["Carros", T("carro\\w*", "automove\\w*", "automotiv\\w*", "suv", "sedan", "hatch", "picape", "volkswagen", "fiat", "toyota", "honda", "hyundai", "chevrolet", "byd", "renault", "jeep", "motor a combustao", "test drive", "golf gti", "cars?", "coches?")],
     ["Imóveis", T("imove\\w*", "imobiliari\\w*", "apartamento\\w* a venda", "casa\\w* a venda", "condominio\\w*", "real estate", "homes for sale", "three-bed", "bedroom", "property market", "inmobiliari\\w*")],
-    ["Casa", T("decorac\\w*", "receitas? (de|para)", "recipes?", "recetas?", "limpeza", "faxina", "jardinagem", "como limpar", "encanador\\w*", "tubulac\\w*", "eletrodomestic\\w*", "fontanero", "tuberias", "dicas? para")],
+    ["Casa e cozinha", T("decorac\\w*", "receita\\w*", "aprenda a (fazer|preparar)", "air ?fryer", "recipes?", "recetas?", "limpeza", "faxina", "jardinagem", "como limpar", "encanador\\w*", "tubulac\\w*", "eletrodomestic\\w*", "fontanero", "tuberias", "dicas? para")],
     ["Compras", T("black friday", "promoc\\w*", "desconto\\w*", "cupom", "cupons", "oferta\\w*", "compras", "loja\\w*", "shopping", "deals?", "discounts?", "rebajas", "tienda\\w*", "monitor gamer")],
+    ["Moda e beleza", T("moda", "maquiagem", "cabelo\\w*", "beleza", "cor do ano", "pantone", "fashion", "beauty", "belleza")],
   ],
 };
 export const SUBTEMAS: Record<string, string[]> = Object.fromEntries(Object.entries(SUBTEMAS_TERMOS).map(([k, l]) => [k, l.map((x) => x[0])]));
