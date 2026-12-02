@@ -301,6 +301,23 @@ export const VIZINHOS_PARES: [string, string][] = [
 export const VIZINHOS: Record<string, string[]> = {};
 for (const [a, b] of VIZINHOS_PARES) { (VIZINHOS[a] = VIZINHOS[a] || []).push(b); (VIZINHOS[b] = VIZINHOS[b] || []).push(a); }
 
+// pontes entre subtemas (2 dez 2026, Amanda aprovou os 28 pares): ligam subtemas de temas diferentes ("Tema›Subtema").
+// Escolhem qual notícia ocupa as vagas do "fora da bolha". A lista que vale é a do banco (taxonomia().pontes); esta é a reserva.
+export const PONTES_PARES: [string, string][] = [
+  ["Ciência e tecnologia›Regulação digital", "Política e governo›Leis e Congresso"], ["Ciência e tecnologia›Regulação digital", "Política e governo›Eleições"], ["Ciência e tecnologia›Big techs", "Mundo›Estados Unidos"],
+  ["Ciência e tecnologia›Inteligência artificial", "Economia e trabalho›Emprego e renda"], ["Ciência e tecnologia›Inteligência artificial", "Economia e trabalho›Empresas e indústria"], ["Segurança pública›Golpes e fraudes", "Ciência e tecnologia›Internet e dados"],
+  ["Economia e trabalho›Comércio exterior", "Mundo›Estados Unidos"], ["Economia e trabalho›Comércio exterior", "Alimentação e campo›Agronegócio"], ["Economia e trabalho›Impostos e contas públicas", "Política e governo›Leis e Congresso"],
+  ["Economia e trabalho›Custo de vida", "Moradia›Aluguel"], ["Economia e trabalho›Custo de vida", "Alimentação e campo›Fome"], ["Economia e trabalho›Custo de vida", "Saúde›Remédios e planos"],
+  ["Economia e trabalho›Custo de vida", "Mobilidade›Transporte público"], ["Mundo›Migração", "Economia e trabalho›Emprego e renda"], ["Direitos e igualdade›Mulheres", "Economia e trabalho›Emprego e renda"],
+  ["Alimentação e campo›Agronegócio", "Meio ambiente e clima›Florestas e biomas"], ["Alimentação e campo›Agronegócio", "Direitos e igualdade›Povos indígenas"], ["Meio ambiente e clima›Mudança do clima", "Alimentação e campo›Agricultura familiar"],
+  ["Meio ambiente e clima›Eventos extremos", "Saneamento›Drenagem e enchentes"], ["Meio ambiente e clima›Eventos extremos", "Moradia›Áreas de risco"], ["Meio ambiente e clima›Água e rios", "Saneamento›Água encanada"],
+  ["Meio ambiente e clima›Lixo e reciclagem", "Economia e trabalho›Economia solidária"], ["Direitos e igualdade›Infância e juventude", "Educação›Escola"], ["Direitos e igualdade›Pessoas idosas", "Saúde›SUS"],
+  ["Direitos e igualdade›Pessoas com deficiência", "Mobilidade›Transporte público"], ["Direitos e igualdade›Raça", "Segurança pública›Sistema prisional"], ["Cultura›Patrimônio e memória", "Direitos e igualdade›Povos indígenas"],
+  ["Ciência e tecnologia›Pesquisa", "Saúde›Doenças e epidemias"],
+];
+export const PONTES: Record<string, string[]> = {};
+for (const [a, b] of PONTES_PARES) { (PONTES[a] = PONTES[a] || []).push(b); (PONTES[b] = PONTES[b] || []).push(a); }
+
 // ruído: título que é nome de arquivo ("Edital.pdf", "Untitled Design (2).png") não é notícia
 // 20/11 (Amanda): "VÍDEOS: <telejornal> de <data>" é a página do programa inteiro, sem texto: não entra
 export const RUIDO = /(\.(pdf|png|jpe?g|gif|webp|docx?|xlsx?|pptx?|zip|rar)\s*$)|^untitled\b|^\s*v[ií]deos\s*:/i;
@@ -331,7 +348,7 @@ export function temaDe(titulo: string, chamada?: string | null): string {
 
 // lista do Painel (20 nov 2026): troca, no lugar, temas, subtemas, termos e vizinhos pelos que vêm do banco (função taxonomia()).
 // Os termos ficam no banco no mesmo formato daqui (pedaços de expressão regular, sem acento e em minúsculas).
-export type Taxonomia = { temas: { tema: string; leve: boolean; termos: string[]; subs: { sub: string; termos: string[] }[] }[]; vizinhos: [string, string][] };
+export type Taxonomia = { temas: { tema: string; leve: boolean; termos: string[]; subs: { sub: string; termos: string[] }[] }[]; vizinhos: [string, string][]; pontes?: [string, string][] };
 export function aplicaTaxonomia(tx: Taxonomia): boolean {
   if (!tx || !Array.isArray(tx.temas) || tx.temas.length < 5) return false;
   try {
@@ -350,6 +367,11 @@ export function aplicaTaxonomia(tx: Taxonomia): boolean {
       for (const k of Object.keys(VIZINHOS)) delete VIZINHOS[k];
       for (const [a, b] of VIZINHOS_PARES) { (VIZINHOS[a] = VIZINHOS[a] || []).push(b); (VIZINHOS[b] = VIZINHOS[b] || []).push(a); }
     }
+    if (Array.isArray(tx.pontes)) {
+      PONTES_PARES.splice(0, PONTES_PARES.length, ...tx.pontes.filter((p) => Array.isArray(p) && p.length === 2));
+      for (const k of Object.keys(PONTES)) delete PONTES[k];
+      for (const [a, b] of PONTES_PARES) { (PONTES[a] = PONTES[a] || []).push(b); (PONTES[b] = PONTES[b] || []).push(a); }
+    }
     return true;
   } catch { return false; }
 }
@@ -360,5 +382,5 @@ const fonte = (re: RegExp) => { const s = re.source.replace(/^\\b\(/, "").replac
   out.push(cur); return out; };
 export function taxonomiaAtual(): Taxonomia {
   return { temas: TEMAS_TERMOS.map(([k, re]) => ({ tema: k, leve: TEMAS_LEVES.includes(k), termos: fonte(re), subs: (SUBTEMAS_TERMOS[k] || []).map(([s, r]) => ({ sub: s, termos: fonte(r) })) })),
-    vizinhos: VIZINHOS_PARES.map(([a, b]) => [a, b] as [string, string]) };
+    vizinhos: VIZINHOS_PARES.map(([a, b]) => [a, b] as [string, string]), pontes: PONTES_PARES.map(([a, b]) => [a, b] as [string, string]) };
 }

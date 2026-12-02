@@ -296,6 +296,13 @@ async def g_filtros(b):
             c({uf:'', temaSub:'Golpes e fraudes', titulo:'Novo golpe do Pix'}), c({uf:'RJ', temaSub:'Trânsito e acidentes', titulo:'Engavetamento', ext:{verif:[1,2]}}),
             c({uf:'SP', temaSub:'Governos', titulo:'Governo de SP'})]; S.regiao = antes; return r; })()""")
         confere(r == [True, False, False, False, False], f"{nome} · serviço de outro estado desce, o resto fica", str(r))
+        # 2/12: ponte entre subtemas — quem lê Regulação digital tem preferência por Leis e Congresso nas vagas de fora da bolha
+        r = await pg.evaluate("""(()=>{ const A = window.__arede, S = A.S, al = S.algo, ap = S.aprendeLugares, tt = S.temas.slice(); S.algo = true; S.aprendeLugares = true;
+          S.apSubs = Object.assign(S.apSubs || {}, {'Ciência e tecnologia›Regulação digital':{n:30, t:Date.now()}}); A.apGuarda();
+          const it = {coletada:true, tema:'Política e governo', temaSub:'Leis e Congresso', titulo:'x', org:Object.keys(A.ORG).find(o=>!S.follow.has(o)), foraPonte:true, uf:'AM', ext:{}};
+          S.temas.splice(0); const r = [A.ponteDe(it), A.ponteDe(Object.assign({}, it, {temaSub:'Governos'})), A.motivoLugar(it)]; S.temas.push(...tt);
+          delete S.apSubs['Ciência e tecnologia›Regulação digital']; S.algo = al; S.aprendeLugares = ap; A.apGuarda(); return r; })()""")
+        confere(r == ["Regulação digital", "", "Fora da sua bolha · ligado a Regulação digital, que você lê"], f"{nome} · ponte entre subtemas e o motivo no cartão", str(r))
         confere(not erros, f"{nome} · sem erro de código", "; ".join(erros[:3]))
     except Exception as e:
         confere(False, f"{nome} · roteiro completo", str(e)[:200])
