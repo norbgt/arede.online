@@ -289,6 +289,13 @@ async def g_filtros(b):
         await clica(pg, '[data-act="adjust"]', 600)
         confere(await pg.locator('#layer [data-act="fchip"][data-g="conf"][data-v="75"][aria-pressed="true"]').count() == 1, f"{nome} · filtro continua depois de recarregar")
         await clica(pg, '#layer [data-act="fclear"]', 300); await clica(pg, '#layer [data-act="ajaplica"]', 500)
+        # 2/12: previsão, trânsito e golpes de fonte de outro estado descem; da sua região, nacional ou com 2+ fontes, não
+        r = await pg.evaluate("""(()=>{ const A = window.__arede, S = A.S, antes = S.regiao; S.regiao = 'Recife, PE';
+          const b = {coletada:true, org:Object.keys(A.ORG)[0], ext:{}}, c = o => A.servicoLonge(Object.assign({}, b, o));
+          const r = [c({uf:'SP', temaSub:'Tempo e previsão', titulo:'Frente fria chega a São Paulo'}), c({uf:'PE', temaSub:'Tempo e previsão', titulo:'Chuva no Recife'}),
+            c({uf:'', temaSub:'Golpes e fraudes', titulo:'Novo golpe do Pix'}), c({uf:'RJ', temaSub:'Trânsito e acidentes', titulo:'Engavetamento', ext:{verif:[1,2]}}),
+            c({uf:'SP', temaSub:'Governos', titulo:'Governo de SP'})]; S.regiao = antes; return r; })()""")
+        confere(r == [True, False, False, False, False], f"{nome} · serviço de outro estado desce, o resto fica", str(r))
         confere(not erros, f"{nome} · sem erro de código", "; ".join(erros[:3]))
     except Exception as e:
         confere(False, f"{nome} · roteiro completo", str(e)[:200])
