@@ -894,11 +894,11 @@ async def g_csat(b):
             c = p.locator("#layer button", has_text="Continuar")
             if await c.count(): await c.first.click(); await p.wait_for_timeout(300)
         await fecha_folha(p)
-        await p.clock.run_for(70000); await p.wait_for_timeout(600)
+        await p.clock.run_for(50000); await p.wait_for_timeout(600)
         return await p.locator("#layer .sheet", has_text="Como está sendo usar").count() > 0
     try:
         await pg.clock.install()
-        confere(await visita(pg, "1"), "csat · aparece depois de 1 minuto")
+        confere(await visita(pg, "1"), "csat · aparece depois de 45 segundos no site")
         await fecha_folha(pg)
         confere(not await visita(pg, "2"), "csat · não volta na mesma semana")
         await pg.close(); pg = await ctx.new_page(); pg.on("pageerror", lambda e: erros.append(str(e)[:200]))
