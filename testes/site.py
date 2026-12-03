@@ -29,7 +29,7 @@ Grupos:
   redes         redes conectadas: prévia antes de conectar e xadrez com tabuleiro (com --offline, modo de teste)
   resumo        resumo da semana e do mês, faixa de quem volta e Em alta por período (com --offline, modo de teste)
   marco         regras de conduta, bloquear pessoa, completar cadastro (Google) e o login novo (com --offline, modo de teste)
-  csat          pesquisa de satisfação: aparece uma vez e só volta depois de 7 dias (relógio adiantado)
+  csat          pesquisa de satisfação: 2 min no site e 90 s sem aviso; só volta depois de 15 dias (relógio adiantado)
   logado        conta de teste logada de verdade (só com TESTE_CHAVE; só lê, sem fotos da tela)
   acoes         padrão de ações e o que entrou em 26/11: botões de 40 px e sem "0", comentário com Apoio e ⋯, card de texto sem sobrepor,
                 pastas com cartões (sem mosaico), Canais e Rádio com busca e filtros, seção Discussões, pedido de localização
@@ -894,22 +894,22 @@ async def g_csat(b):
             c = p.locator("#layer button", has_text="Continuar")
             if await c.count(): await c.first.click(); await p.wait_for_timeout(300)
         await fecha_folha(p)
-        await p.clock.run_for(50000); await p.wait_for_timeout(600)
+        await p.clock.run_for(130000); await p.wait_for_timeout(600)
         return await p.locator("#layer .sheet", has_text="Como está sendo usar").count() > 0
     try:
         await pg.clock.install()
-        confere(await visita(pg, "1"), "csat · aparece depois de 45 segundos no site")
+        confere(await visita(pg, "1"), "csat · aparece depois de 2 minutos no site e 90 s sem aviso")
         await fecha_folha(pg)
-        confere(not await visita(pg, "2"), "csat · não volta na mesma semana")
+        confere(not await visita(pg, "2"), "csat · não volta na mesma visita")
         await pg.close(); pg = await ctx.new_page(); pg.on("pageerror", lambda e: erros.append(str(e)[:200]))
-        await pg.clock.install(time=datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(days=4))
-        confere(not await visita(pg, "3"), "csat · não volta 4 dias depois")
+        await pg.clock.install(time=datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(days=10))
+        confere(not await visita(pg, "3"), "csat · não volta 10 dias depois")
         await pg.close(); pg = await ctx.new_page(); pg.on("pageerror", lambda e: erros.append(str(e)[:200]))
         # 29/11: a medição de uso (e a pesquisa) termina em USO_FIM (31/12 em Brasília); o teste fica antes desse dia
-        fim = datetime.datetime(2027, 1, 1, 2, 0, tzinfo=datetime.timezone.utc); oito = datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(days=8)
+        fim = datetime.datetime(2027, 1, 1, 2, 0, tzinfo=datetime.timezone.utc); oito = datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(days=16)
         await pg.clock.install(time=min(oito, fim) if oito > fim else oito)
-        if oito > fim: avisa("csat", "o oitavo dia cai depois do fim da medição de uso (31/12): testado no último dia")
-        confere(await visita(pg, "4"), "csat · volta depois de 7 dias")
+        if oito > fim: avisa("csat", "o 16º dia cai depois do fim da medição de uso (31/12): testado no último dia")
+        confere(await visita(pg, "4"), "csat · volta depois de 15 dias")
         confere(not erros, "csat · sem erro de código", "; ".join(erros[:3]))
     except Exception as e:
         confere(False, "csat · roteiro completo", str(e)[:200])
