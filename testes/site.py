@@ -321,6 +321,22 @@ async def g_anuncio(b):
             await pg.mouse.wheel(0, 2500); await pg.wait_for_timeout(500)
         n = await pg.locator('.adcard').count()
         confere(n >= 1, f"{nome} · card de anúncio no feed", "nenhum no feed")
+        # 6/12: aparição conta depois de 1 s com metade do cartão na tela, uma vez por espaço na visita (no site, só a contagem do dia)
+        ctx2, pg2, _ = await abre_contexto(b)
+        await pg2.goto(BASE + "/?teste=1&adconta=1#inicio", wait_until="domcontentloaded", timeout=45000); await pg2.wait_for_timeout(2500)
+        for _ in range(4):
+            c = pg2.locator("#layer button", has_text="Continuar")
+            if await c.count(): await c.first.click(); await pg2.wait_for_timeout(300)
+        for _ in range(10):
+            if await pg2.locator('.adcard').count(): break
+            await pg2.mouse.wheel(0, 2500); await pg2.wait_for_timeout(500)
+        if await pg2.locator('.adcard').count():
+            await pg2.locator('.adcard').first.scroll_into_view_if_needed(); await pg2.wait_for_timeout(1800)
+            vistos = await pg2.evaluate("window.__arede.AD_CONTA.vistos.size")
+            confere(vistos >= 1, f"{nome} · aparição do espaço contada depois de 1 s na tela", f"{vistos} contadas")
+            await pg2.mouse.wheel(0, -400); await pg2.wait_for_timeout(300); await pg2.locator('.adcard').first.scroll_into_view_if_needed(); await pg2.wait_for_timeout(1500)
+            confere(await pg2.evaluate("window.__arede.AD_CONTA.vistos.size") == vistos, f"{nome} · a mesma aparição não conta duas vezes na visita")
+        await ctx2.close()
         if await pg.locator('.adcard [data-act="adopen"]').count():
             await clica(pg, '.adcard [data-act="adopen"]', 700)
             confere(await folha(pg), f"{nome} · vitrine do anúncio abre")
