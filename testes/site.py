@@ -586,8 +586,12 @@ async def x_emalta(pg):
 # 22/11 (Amanda): Transparência virou parte do Como funciona (11 regras, sem a faixa de números); #transparencia leva para lá
 async def x_funciona(pg):
     await pg.wait_for_function("(location.hash === '#funciona' || location.pathname === '/funciona') && document.querySelector('.env .erow')", timeout=8000)   # 23/11: endereço limpo
-    n = await pg.locator(".env .erow").count()
+    n = await pg.locator(".env .erules").first.locator(".erow").count()
     confere(n == 11, "institucional · Como funciona com 11 regras", f"{n} regras")
+    # 6/12 (Amanda): seção pública "Como o seu feed funciona" (o que pesa, sem números)
+    nf = await pg.locator("#seu-feed + .erules .erow").count()
+    tf = await pg.evaluate("(document.querySelector('#seu-feed + .erules') || {}).innerText || ''")
+    confere(nf == 6 and "Fora da bolha" in tf and not any(c.isdigit() for c in tf), "institucional · Como o seu feed funciona, 6 blocos e sem números", f"{nf} blocos")
     t = await pg.evaluate("document.querySelector('.env').innerText")
     confere("Selo de confiança" in t and "não estão à venda" in t and "pontos por notícia" not in t and "Em números" not in t, "institucional · Como funciona com as regras novas, sem números nem conta do histórico", t[:120])
 
