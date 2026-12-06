@@ -36,6 +36,8 @@ Grupos:
   mapa          mapa de Museus, Eventos, Páginas e Comunidades: estrutura no celular e no computador, Lista/Mapa, leitor do mapa do próprio site
   atividades    Cultura › Atividades no modo real: Brasil | Mundo (Mundo em lista por cidade, sem Mapa, com busca), cartões de exemplo
                 com a etiqueta exemplo enquanto não há conteúdo real (Atividades e Organizações), folha da atividade (27/11)
+  acessibilidade auditoria automática (nome acessível, contraste, alvos, teclado, títulos) nas telas principais, claro e escuro;
+                o Tab fica dentro da folha aberta (6/12)
   layout        repete sempre + card no celular escuro e no computador
   tudo          todos os grupos (antes de cada #DISPARAR SYNC)
 
@@ -47,7 +49,7 @@ from playwright.async_api import async_playwright
 BASE = sys.argv[1].rstrip("/") if len(sys.argv) > 1 and not sys.argv[1].startswith("--") else "https://arede.online"
 OFFLINE = "--offline" in sys.argv
 GRUPOS_TODOS = ["voltar", "logado", "seguir", "redes", "resumo", "marco", "sempre", "card", "ajustar", "fontes", "conta", "filtros", "anuncio", "desinfo", "abas", "eventos", "comunidades",
-                "emalta", "config", "primeiro", "boasvindas", "publicar", "rodape", "busca", "institucional", "instalavel", "csat", "acoes", "layout", "mapa", "atividades"]
+                "emalta", "config", "primeiro", "boasvindas", "publicar", "rodape", "busca", "institucional", "instalavel", "csat", "acoes", "layout", "mapa", "atividades", "acessibilidade"]
 _g = next((a.split("=", 1)[1] if "=" in a else (sys.argv[sys.argv.index(a) + 1] if sys.argv.index(a) + 1 < len(sys.argv) else "")) for a in sys.argv if a.startswith("--grupos")) if any(a.startswith("--grupos") for a in sys.argv) else "sempre"
 GRUPOS = GRUPOS_TODOS if _g == "tudo" else ["sempre"] + [x for x in _g.split(",") if x and x != "sempre"]
 GRUPOS_EXTRA = ["real"]   # 30/11: escreve de verdade com a conta de teste; só roda quando pedido (não entra em "tudo")
@@ -1253,6 +1255,40 @@ async def g_real(b):
         confere(bool(r and r.get("ok")), "real · limpeza do que o teste criou", json.dumps(r)[:200])
         await ctx.close()
 
+# 6/12 (Amanda): acessibilidade em 75. Auditoria automática nas telas principais, claro e escuro, celular e computador.
+async def g_acessibilidade(b):
+    js = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "acessibilidade.js"), encoding="utf-8").read()
+    rotas = ["inicio", "explorar", "organizacoes", "funciona", "conta", "config", "participar"]
+    achados = {}
+    for w, escuro in ((390, False), (390, True), (1280, False)):
+        ctx, pg, erros = await abre_contexto(b, w, escuro)
+        await pg.goto(BASE + "/?teste=1#inicio", wait_until="domcontentloaded"); await pg.wait_for_timeout(3500)
+        for r in await pg.evaluate(js): achados.setdefault(r["regra"], []).append(f'{w}{"e" if escuro else ""}:camada {r["sel"][-70:]} {r["extra"]}')
+        for _ in range(4):
+            c = pg.locator("#layer button", has_text="Continuar")
+            if await c.count(): await c.first.click(); await pg.wait_for_timeout(300)
+        for rt in rotas:
+            await pg.evaluate(f"location.hash='#{rt}'"); await pg.wait_for_timeout(1600)
+            for r in await pg.evaluate(js): achados.setdefault(r["regra"], []).append(f'{w}{"e" if escuro else ""}:{rt} {r["sel"][-70:]} {r["extra"]}')
+        # Tab não sai de uma folha aberta
+        if w == 390 and not escuro:
+            await pg.evaluate("location.hash='#inicio'"); await pg.wait_for_timeout(1200)
+            alg = pg.locator("[data-act=adjust]")
+            if await alg.count():
+                await alg.first.click(); await pg.wait_for_timeout(900)
+                dentro = True
+                for _ in range(40):
+                    await pg.keyboard.press("Tab")
+                    if not await pg.evaluate("!!(document.activeElement && document.activeElement.closest('#layer .sheet'))"): dentro = False; break
+                confere(dentro, "acessibilidade: o Tab fica dentro da folha aberta")
+                await pg.keyboard.press("Escape"); await pg.wait_for_timeout(400)
+        await ctx.close()
+    for regra in ["sem-nome", "img-sem-alt", "clicavel-sem-teclado", "interativo-aninhado", "foco-em-aria-hidden", "tabindex-positivo", "id-duplicado-referenciado", "alvo-pequeno", "contraste", "sem-lang", "zoom-bloqueado", "sem-title", "sem-main", "sem-h1", "svg-img-sem-nome"]:
+        l = achados.get(regra, []); confere(not l, f"acessibilidade: {regra}", "; ".join(sorted(set(l))[:4]))
+    for regra in ["titulo-pula-nivel", "so-placeholder", "id-duplicado", "clicavel-sem-papel"]:
+        l = achados.get(regra, [])
+        if l: avisa(f"acessibilidade: {regra}", "; ".join(sorted(set(l))[:3]))
+
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch()
@@ -1284,6 +1320,7 @@ async def main():
             await g_rota(b, "institucional", "#transparencia", x_funciona, teste=True)
         if "instalavel" in G: await g_instalavel(b)
         if "csat" in G: await g_csat(b)
+        if "acessibilidade" in G: await g_acessibilidade(b)
         if "seguir" in G and OFFLINE: await g_seguir(b)
         if "marco" in G and OFFLINE: await g_marco(b)
         if "resumo" in G and OFFLINE: await g_resumo(b)
