@@ -1,8 +1,9 @@
 name: Testes do site
 
 # A cada envio: testa a versão enviada (servida aqui mesmo, com os dados reais do Supabase).
-# Todo dia às 06h37 de Brasília: testa o site no ar (arede.online), logado com a conta de teste (chave TESTE_CHAVE nos segredos),
-# incluindo o teste completo de perfil, página, comunidade e feed (grupo real). Se algo falhar, vira um item na Caixa do painel.
+# Todo dia às 06h37 de Brasília: testa o site no ar (arede.online), logado com a conta de teste (chave TESTE_CHAVE nos segredos), só lendo.
+# 06/12 (Amanda): o teste completo que escreve de verdade (grupo real: publicação, página, comunidade) não roda mais todo dia;
+# só quando alguém pede à mão (Actions › Testes do site › Run workflow, grupos: real). Se algo falhar, vira um item na Caixa do painel.
 # Sem custo: repositório público, o GitHub não cobra os minutos. O vigia lê o resultado e avisa no painel e por e-mail.
 on:
   push:
@@ -42,7 +43,7 @@ jobs:
           else python3 -m http.server 8080 >/dev/null 2>&1 & sleep 1; BASE=http://localhost:8080; fi
           echo "Testando $BASE"
           if [ "${{ github.event_name }}" = "push" ]; then python3 testes/site.py "$BASE"
-          else python3 testes/site.py "$BASE" --grupos "${{ github.event.inputs.grupos || 'logado,real' }}"; fi
+          else python3 testes/site.py "$BASE" --grupos "${{ github.event.inputs.grupos || 'logado' }}"; fi
       - name: Guarda as telas e o resultado
         if: always()
         uses: actions/upload-artifact@v4
