@@ -408,7 +408,10 @@ async def g_mapa(b):
             for aba, mt in (("paginas", "paginas"), ("orgs", "grupos")):
                 await clica(pg, f'.tab[data-t="{aba}"]', 1200)
                 ordem = await pg.evaluate("[...document.querySelectorAll('.qf > *')].slice(0, 2).map(b => (b.dataset.act || '') + ':' + b.textContent.trim())")
-                confere(len(ordem) == 2 and "Tod" in ordem[0] and ordem[1] == "mapabox:Mapa", f"{nome} · {w} · {aba}: primeiro Todos, depois Mapa", str(ordem))
+                if aba == "paginas": confere(len(ordem) == 2 and "Tod" in ordem[0] and ordem[1] == "mapabox:Mapa", f"{nome} · {w} · {aba}: primeiro Todos, depois Mapa", str(ordem))
+                else:   # 07/12 (Amanda): Comunidades no padrão do Tudo: filtros na seção Comunidades, Mapa primeiro, sem Todos e sem Por perto
+                    tod = await pg.evaluate("[...document.querySelectorAll('.qf > *')].map(b => b.textContent.trim())")
+                    confere(ordem[:1] == ["mapabox:Mapa"] and "Todos" not in tod and "Por perto" not in tod and await pg.locator(".exgctl .qf").count() == 1, f"{nome} · {w} · {aba}: filtros na seção Comunidades, Mapa primeiro, sem Todos e Por perto", str(tod))
                 await clica(pg, '.qf [data-act="mapabox"]', 2500)
                 confere(await pg.locator('.container > .mpbox').count() == 1 and "mapa-" not in await pg.evaluate("location.pathname"), f"{nome} · {w} · {aba}: mapa no lugar da lista, sem trocar de página", "")
             await clica(pg, '.tab[data-t="cultura"]', 1500)
