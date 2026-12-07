@@ -14,3 +14,5 @@
 # 27/11 (Amanda aprovou o mapa): leitor de mapa (MapLibre, código aberto) e as fontes dos nomes do mapa. O desenho do mapa fica no Supabase.
 !/mapa/v4.7.1/*
 !/mapa/fontes/*/*
+# 07/12 (Amanda): bandeiras do país de origem das fontes (pé das notícias e Sobre as fontes)
+!/bandeiras/*

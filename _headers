@@ -31,3 +31,7 @@
 # 27/11 (Amanda): mapa. O leitor e as fontes mudam de pasta quando mudam, então podem ficar guardados por 1 ano.
 /mapa/*
   Cache-Control: public, max-age=31536000, immutable
+
+# 07/12: bandeiras das fontes (mudam quase nunca)
+/bandeiras/*
+  Cache-Control: public, max-age=2592000
