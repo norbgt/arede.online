@@ -492,7 +492,7 @@ async function coleta(f: any) {
     for (const x of data || []) vistas.set(x.chamada, (vistas.get(x.chamada) || 0) + 1); }
   for (const n of novas) if (n.chamada) vistas.set(n.chamada, (vistas.get(n.chamada) || 0) + 1);
   for (const n of novas) if (n.chamada && (GENERICA.test(n.chamada) || (vistas.get(n.chamada) || 0) >= 3)) n.chamada = null;
-  if (novas.length) { const { error } = await SB.from("noticias").upsert(novas, { onConflict: "url", ignoreDuplicates: true }); if (error) return { erro: "Banco: " + error.message, novas: 0 }; }
+  if (novas.length) { const { error } = await SB.from("noticias").upsert(novas, { onConflict: "url_h", ignoreDuplicates: true }); if (error) return { erro: "Banco: " + error.message, novas: 0 }; }
   return { erro: null, novas: novas.length, itens: itens.length, frescos: frescos.length, chamadas: pags, foraDoSite, hash };
 }
 
