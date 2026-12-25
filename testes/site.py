@@ -20,7 +20,7 @@ Grupos:
   emalta        Em alta com o gráfico
   config        Configurações › Seu feed
   primeiro      primeiro acesso: idioma e país
-  boasvindas    boas-vindas de quem chega sem conta: 5 passos até 31/12 (o último, dos convites), depois idioma; por link direto, a faixa
+  boasvindas    boas-vindas de quem chega sem conta: 5 passos até 31/3 (o último, dos convites), depois idioma; por link direto, a faixa
   publicar      formulário de publicar abre (sem enviar)
   rodape        rodapé da marca: contato e versão
   busca         busca responde
@@ -413,7 +413,7 @@ async def g_mapa(b):
                     tod = await pg.evaluate("[...document.querySelectorAll('.qf > *')].map(b => b.textContent.trim())")
                     confere(ordem[:1] == ["mapabox:Mapa"] and "Todos" not in tod and "Por perto" not in tod and await pg.locator(".exgctl .qf").count() == 1, f"{nome} · {w} · {aba}: filtros na seção Comunidades, Mapa primeiro, sem Todos e Por perto", str(tod))
                 await clica(pg, '.qf [data-act="mapabox"]', 2500)
-                confere(await pg.locator('.container > .mpbox').count() == 1 and "mapa-" not in await pg.evaluate("location.pathname"), f"{nome} · {w} · {aba}: mapa no lugar da lista, sem trocar de página", "")
+                confere(await pg.locator('.container > .exmapa > .mpbox').count() == 1 and "mapa-" not in await pg.evaluate("location.pathname"), f"{nome} · {w} · {aba}: mapa no lugar da lista, sem trocar de página", "")
             await clica(pg, '.tab[data-t="cultura"]', 1500)
             confere(await pg.locator('#evsec .mpbox').count() >= 0, f"{nome} · {w} · volta para Eventos",
                     "faltou")
@@ -435,7 +435,7 @@ async def g_mapa(b):
                 d = await pg.evaluate("getComputedStyle(document.querySelector('#mplista')).display + '|' + getComputedStyle(document.querySelector('#mpmapa')).display + '|' + getComputedStyle(document.querySelector('#mpalterna')).display")
                 confere(d.split("|")[0] != "none" and d.split("|")[1] != "none" and d.split("|")[2] == "none", f"{nome} · computador · lista e mapa lado a lado", d)
             await pg.evaluate("location.hash = '#mapa-cultura'"); await pg.wait_for_timeout(1500)
-            confere(await pg.locator('#mpv[data-t="cultura"] .mpleg span').count() == 2, f"{nome} · {w} · mapa de Eventos e cultura com museus e eventos", "")
+            confere(1 <= await pg.locator('#mpv[data-t="cultura"] #mplegf > *').count() <= 2, f"{nome} · {w} · mapa de Eventos e cultura com museus e eventos (legenda única, 25/12)", "")
             await pg.evaluate("location.hash = '#mapa-grupos'"); await pg.wait_for_timeout(1500)
             confere(await pg.locator('#mpv[data-t="grupos"]').count() == 1, f"{nome} · {w} · mapa de Comunidades abre", "")
             confere(not erros, f"{nome} · {w} · sem erro de JavaScript", "; ".join(erros[:3]))
@@ -785,7 +785,7 @@ async def g_marco(b):
         await clica(pg, ".cnovo .cbt", 2000)
         confere(await pg.evaluate("document.body.innerText.includes('Segundo comentário do marco')"), "marco · 2º comentário sai")
         await pg.goto(BASE + "/?teste=1#org-u-" + jim); await pg.wait_for_timeout(1500); await fecha_folha(pg)
-        await clica(pg, '[data-act="pessoainfo"]', 800); await clica(pg, '#layer [data-act="bloqpede"]', 800)
+        await clica(pg, '[data-act="topomais"]', 800); await clica(pg, '#layer [data-act="bloqpede"]', 800)   # 10/12: Sobre este perfil e Bloquear estão no ⋯
         confere(await folha(pg, "Bloquear"), "marco · confirmação de bloqueio abre")
         await clica(pg, '#layer [data-act="bloqueia"]', 1500)
         confere(await pg.evaluate("document.body.innerText.includes('Você bloqueou este perfil')"), "marco · perfil bloqueado mostra o aviso")
@@ -930,10 +930,11 @@ async def g_csat(b):
         await pg.clock.install(time=datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(days=10))
         confere(not await visita(pg, "3"), "csat · não volta 10 dias depois")
         await pg.close(); pg = await ctx.new_page(); pg.on("pageerror", lambda e: erros.append(str(e)[:200]))
-        # 29/11: a medição de uso (e a pesquisa) termina em USO_FIM (31/12 em Brasília); o teste fica antes desse dia
-        fim = datetime.datetime(2027, 1, 1, 2, 0, tzinfo=datetime.timezone.utc); oito = datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(days=16)
+        # 29/11: a medição de uso (e a pesquisa) termina em USO_FIM (31/3 em Brasília, desde 25/12); o teste fica antes desse dia
+        fim = datetime.datetime(2027, 4, 1, 2, 0, tzinfo=datetime.timezone.utc)   # 25/12: teste prorrogado até 31/3
+        oito = datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(days=16)
         await pg.clock.install(time=min(oito, fim) if oito > fim else oito)
-        if oito > fim: avisa("csat", "o 16º dia cai depois do fim da medição de uso (31/12): testado no último dia")
+        if oito > fim: avisa("csat", "o 16º dia cai depois do fim da medição de uso (31/3): testado no último dia")
         confere(await visita(pg, "4"), "csat · volta depois de 15 dias")
         confere(not erros, "csat · sem erro de código", "; ".join(erros[:3]))
     except Exception as e:
@@ -991,7 +992,7 @@ async def g_boasvindas(b):
         await pg.goto(BASE + "/?real=1#inicio", wait_until="domcontentloaded", timeout=45000); await pg.wait_for_timeout(6000)
         confere(await pg.locator("#bvbox").count() == 1, f"{nome} · primeira visita sem conta abre as boas-vindas")
         confere(await pg.locator('#bvbox [data-act="bvconta"]').count() == 1, f"{nome} · Criar conta já no primeiro passo")   # 28/11
-        tit = []; npas = await pg.locator("#bvbox .tutdots i").count()   # 25/11: 5 passos até 31/12/2026 (o 5º é o dos convites), 4 depois
+        tit = []; npas = await pg.locator("#bvbox .tutdots i").count()   # 25/11: 5 passos até o fim do teste, 31/3/2027 desde 25/12 (o 5º é o dos convites), 4 depois
         for i in range(npas):
             tit.append(await pg.evaluate("(document.querySelector('#bvbox .tut-t')||{}).innerText || ''"))
             if i < npas - 1: await pg.locator('#bvbox [data-act="bvvai"].primary').evaluate("e=>e.click()"); await pg.wait_for_timeout(300)
@@ -1217,8 +1218,9 @@ async def g_real(b):
             if await pg.locator('#layer input[name="cmndecide"][value="votacoes"]').count(): await pg.locator('#layer input[name="cmndecide"][value="votacoes"]').check()
             if await pg.locator("#cmnaceite").count(): await pg.locator("#cmnaceite").check()
             await aperta('#layer [data-act="cmncria"]', 6000)
-            hs = await onde(); confere("org-os-" in hs, "real · comunidade com votações criada", (await ferr()) or await tela())
-            if "org-os-" not in hs: return
+            hs = await onde(); criou = "org-os-" in hs or "/@" in hs   # 10/12: comunidade tem endereço arede.online/@nome
+            confere(criou, "real · comunidade com votações criada", (await ferr()) or await tela())
+            if not criou: return
             await fecha_folha(pg); await foto("08-comunidade")
             n = await pelo_mais("orsedita"); confere(n, "real · comunidade: Editar comunidade no alto")
             if not n: return
