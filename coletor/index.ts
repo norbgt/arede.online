@@ -97,7 +97,7 @@ const CONHECIDOS: Record<string, string[]> = {
   "theguardian.com": ["https://www.theguardian.com/world/rss"],
   "nytimes.com": ["https://rss.nytimes.com/services/xml/rss/nyt/World.xml"],
   "elpais.com": ["https://feeds.elpais.com/mrss-s/pages/ep/site/elpais.com/portada"],
-  "lemonde.fr": ["https://www.lemonde.fr/rss/une.xml"],
+  "lemonde.fr": ["https://www.lemonde.fr/en/rss/une.xml"],   // 25/12: Le Monde em inglês (a base é pt, en e es)
   "who.int": ["https://www.who.int/rss-feeds/news-english.xml"],
   "hrw.org": ["https://www.hrw.org/rss/news"],
   "propublica.org": ["https://www.propublica.org/feeds/propublica/main"],
@@ -566,10 +566,14 @@ Deno.serve(async (req) => {
     const ids = (q.get("ids") || "").split(",").map((x) => +x).filter(Boolean);
     const porId = ids.length ? ((await SB.from("fontes").select("*").in("id", ids)).data || []) : [];   // inclui fontes pessoais (fora da base)
     const busca = ids.length ? porId.filter((f: any) => f.feed_tipo !== "youtube" && f.feed_tipo !== "referencia")
-      : fontes.filter((f: any) => f.feed_tipo !== "youtube" && f.feed_tipo !== "referencia" && (q.get("so") !== "semfeed" || !f.feed_url || q.get("id") === String(f.id)));
+      : fontes.filter((f: any) => f.feed_tipo !== "youtube" && f.feed_tipo !== "referencia" && (q.get("so") !== "semfeed" || !f.feed_url || q.get("id") === String(f.id))
+          // 25/12: feed que leu bem nos últimos 8 dias não passa pela busca semanal (a busca de 21/12 apagou feeds bons por um 403 passageiro)
+          && !(f.feed_url && f.ultimo_ok && Date.now() - Date.parse(f.ultimo_ok) < 8 * 864e5 && q.get("id") !== String(f.id)));
     for (let i = 0; i < busca.length; i += 4) await Promise.all(busca.slice(i, i + 4).map(async (f: any) => {
       const d: any = await descobre(f);
-      await SB.from("fontes").update({ feed_url: d.feed_url, feed_tipo: d.feed_tipo, descoberto_em: agora, ultimo_erro: d.erro || null }).eq("id", f.id);
+      // 25/12: se a busca não achar nada, o feed que já existia fica (só registra o erro)
+      if (!d.feed_url && f.feed_url) await SB.from("fontes").update({ descoberto_em: agora, ultimo_erro: "Busca de feed sem resultado; mantido o feed anterior. " + (d.erro || "") }).eq("id", f.id);
+      else await SB.from("fontes").update({ feed_url: d.feed_url, feed_tipo: d.feed_tipo, descoberto_em: agora, ultimo_erro: d.erro || null }).eq("id", f.id);
       rel.push({ id: f.id, feed: d.feed_url, erro: d.erro });
     }));
     return new Response(JSON.stringify({ modo, lote, fontes: rel }), { headers: { "content-type": "application/json" } });
