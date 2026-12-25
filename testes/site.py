@@ -189,7 +189,11 @@ async def g_card(b, w=390, escuro=False, rotulo="card"):
         if await clica(pg, '.pinseal [data-act="contestar"], .pinseal [data-act="contest"]', 700):
             confere(await folha(pg), f"{nome} · Contestar abre (sem enviar)"); await fecha_folha(pg)
         else: avisa(f"{nome} · Contestar", "nenhuma notícia com Contestar nos primeiros 12 cards")
-        confere(await pg.locator('.pinbar [data-act="report"]').count() == 1, f"{nome} · Denunciar na barra de cima")
+        # 25/12 (Amanda): o cartão aberto tem Repostar, Salvar e Curtir, como o fechado; Denunciar fica no ⋯
+        confere([await x.get_attribute("data-act") for x in await pg.locator('.pinbar :is([data-act="repost"],[data-act="like"],[data-act="save"],[data-act="savepick"])').all()][:3] in (["repost","save","like"], ["repost","savepick","like"]), f"{nome} · Repostar, Salvar e Curtir na mesma ordem do cartão fechado")
+        if await clica(pg, '.pinbar [data-act="pinmais"]', 500):
+            confere(await pg.locator('#layer [data-act="report"], .sheet [data-act="report"]').count() >= 1, f"{nome} · ⋯ tem Denunciar"); await fecha_folha(pg)
+        else: confere(False, f"{nome} · ⋯ no cartão aberto", "botão não encontrado")
         confere(await pg.locator('.pintags .wline, .pintags .wic').count() == 0, f"{nome} · sem a linha do motivo")
         if await pg.locator(".pintags details.wajuste").count():
             await clica(pg, ".pintags details.wajuste summary", 300)
