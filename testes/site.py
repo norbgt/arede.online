@@ -480,6 +480,8 @@ async def g_acoes(b):
         c = await pg.evaluate("[!!document.querySelector('#aovivo #lvq'), (document.querySelector('#aovivo .cnfil .rdf') || {}).textContent || '', document.querySelectorAll('#aovivo .cnrow').length]")
         confere(c[0] and "No ar agora" in c[1], f"{nome} · Canais com busca e No ar agora primeiro", f"busca {c[0]}, 1º filtro {c[1][:20]!r}")
         await clica(pg, '#aovivo [data-act="vivofil"][data-f="todos"]', 500)
+        # 29/12 (Amanda): canais em trilhos; só a miniatura vem do YouTube antes do toque, nunca o player
+        confere(await pg.locator("#aovivo .cntr").count() >= 1 and await pg.locator("#aovivo iframe").count() == 0, f"{nome} · Canais em trilhos, sem player antes do toque")
         n0 = await pg.locator("#aovivo .cnrow").count()
         confere(n0 >= 3, f"{nome} · Canais › Todos lista os canais", f"{n0} canais")
         await pg.locator("#lvq").fill("senado"); await pg.wait_for_timeout(400)
@@ -488,6 +490,7 @@ async def g_acoes(b):
         await pg.locator("#lvq").fill(""); await pg.wait_for_timeout(300)
         confere(await sem_rolagem_lateral(pg), f"{nome} · Canais sem rolagem lateral")
         await clica(pg, '[data-act="ftab"][data-tab="radio"]', 1500)
+        confere(await pg.locator("#radio .cntr").count() >= 1, f"{nome} · Rádio em trilhos")   # 29/12 (Amanda)
         r = await pg.evaluate("[!!document.querySelector('#radio #rdq'), document.querySelectorAll('#radio .cnrow').length]")
         confere(r[0] and r[1] >= 1, f"{nome} · Rádio com busca e lista", f"busca {r[0]}, {r[1]} rádios")
         confere(await sem_rolagem_lateral(pg), f"{nome} · Rádio sem rolagem lateral")
