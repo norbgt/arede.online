@@ -510,6 +510,10 @@ async def g_acoes(b):
             else: confere(False, f"{nome} · comentário publicado", "não apareceu")
         else: avisa(f"{nome} · comentário", "sem campo de comentário no modo de teste")
         # seção Discussões e pedido de localização: só quando há dados
+        # 29/12 (Amanda): Páginas tem "Que sigo"; escolher um filtro tira o outro
+        await pg.goto(BASE + "/?teste=1#organizacoes/paginas"); await pg.wait_for_timeout(2000); await fecha_folha(pg)
+        await clica(pg, '.qchip[data-act="pgrap"][data-k="segue"]', 600)
+        confere(await pg.evaluate("[...document.querySelectorAll('.ctlrow .qchip[aria-pressed=true]')].map(q=>q.textContent.trim()).join()") == "Que sigo", f"{nome} · Páginas › Que sigo é o único filtro ligado")
         await pg.goto(BASE + "/?teste=1#organizacoes"); await pg.wait_for_timeout(2000); await fecha_folha(pg)
         if await pg.locator("#discsec .dsc").count():
             await clica(pg, "#discsec .dsc", 900)
